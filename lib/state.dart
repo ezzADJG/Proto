@@ -1,0 +1,306 @@
+import 'package:flutter/foundation.dart';
+
+import 'db.dart';
+import 'models.dart';
+
+class AppState extends ChangeNotifier {
+  final AppDatabase _db = AppDatabase.instance;
+
+  User? currentUser;
+  bool offlineMode = false;
+  bool syncing = false;
+
+  List<User> users = [];
+  List<Product> products = [];
+  List<Map<String, dynamic>> suppliers = [];
+  List<Requerimiento> requests = [];
+  List<Compra> purchases = [];
+  List<Asset> assets = [];
+  List<Trip> trips = [];
+  List<FuelRecord> fuelRecords = [];
+  List<AppNotification> notifications = [];
+  List<Map<String, dynamic>> lowStock = [];
+  Attendance? attendanceToday;
+  List<Attendance> attendanceHistory = [];
+  int pendingAttendance = 0;
+  Map<String, dynamic> stats = {};
+
+  Future<void> init() async {
+    users = await _db.users();
+    await refreshAll();
+  }
+
+  Future<void> refreshAll() async {
+    products = await _db.products();
+    suppliers = await _db.suppliers();
+    assets = await _db.assets();
+    stats = await _db.dashboardStats();
+    lowStock = await _db.lowStock();
+    if (currentUser != null) {
+      requests = await _db.requests(currentUser!);
+      purchases = await _db.purchases();
+      notifications = await _db.notifications(currentUser!.id);
+      attendanceToday = await _db.attendanceToday(currentUser!.id);
+      attendanceHistory = await _db.attendanceHistory(currentUser!.id);
+      pendingAttendance = await _db.pendingAttendance(currentUser!.id);
+      trips = await _db.trips();
+      fuelRecords = await _db.fuelRecords();
+    }
+    notifyListeners();
+  }
+
+  Future<bool> login(String username, String password) async {
+    final user = await _db.login(username, password);
+    if (user == null) return false;
+    currentUser = user;
+    await refreshAll();
+    return true;
+  }
+
+  Future<bool> loginPin(int userId, String pin) async {
+    final user = await _db.loginPin(userId, pin);
+    if (user == null) return false;
+    currentUser = user;
+    await refreshAll();
+    return true;
+  }
+
+  Future<void> acceptConsent() async {
+    if (currentUser == null) return;
+    await _db.setConsent(currentUser!.id);
+    currentUser = currentUser!.copyWith(consented: true);
+    users = await _db.users();
+    notifyListeners();
+  }
+
+  void logout() {
+    currentUser = null;
+    requests = [];
+    purchases = [];
+    notifications = [];
+    attendanceToday = null;
+    attendanceHistory = [];
+    pendingAttendance = 0;
+    notifyListeners();
+  }
+
+  void setOffline(bool value) {
+    offlineMode = value;
+    notifyListeners();
+  }
+
+  Future<String> markAttendance(String type) async {
+    final user = currentUser!;
+    final result = await _db.markAttendance(user.id, type, offlineMode);
+    attendanceToday = result;
+    attendanceHistory = await _db.attendanceHistory(user.id);
+    pendingAttendance = await _db.pendingAttendance(user.id);
+    stats = await _db.dashboardStats();
+    notifyListeners();
+    return result.checkIn != null && type == 'in' ? result.checkIn! : (result.checkOut ?? '');
+  }
+
+  Future<void> syncAttendanceNow() async {
+    if (currentUser == null) return;
+    syncing = true;
+    notifyListeners();
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await _db.syncAttendance(currentUser!.id);
+    pendingAttendance = await _db.pendingAttendance(currentUser!.id);
+    attendanceToday = await _db.attendanceToday(currentUser!.id);
+    attendanceHistory = await _db.attendanceHistory(currentUser!.id);
+    syncing = false;
+    notifyListeners();
+  }
+
+  Future<String> createRequest({
+    required String area,
+    required String priority,
+    required String reason,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    final number = await _db.createRequest(
+      requester: currentUser!,
+      area: area,
+      priority: priority,
+      reason: reason,
+      items: items,
+    );
+    await refreshAll();
+    return number;
+  }
+
+  Future<void> approveRequest(int id, {bool reject = false, String reason = ''}) async {
+    await _db.approveRequest(id, currentUser!, reject: reject, reason: reason);
+    await refreshAll();
+  }
+
+  Future<void> updateRequestStatus(int id, String status) async {
+    await _db.updateRequestStatus(id, status);
+    await refreshAll();
+  }
+
+  Future<Map<String, dynamic>> deliverRequest(int id, List<Map<String, dynamic>> items) async {
+    final result = await _db.deliverRequest(id, currentUser!, items);
+    await refreshAll();
+    return result;
+  }
+
+  Future<String> createPurchase({
+    required int supplierId,
+    required String documentType,
+    required String documentNumber,
+    required String owner,
+    required String managedBy,
+    required List<Map<String, dynamic>> items,
+    String status = 'Solicitud',
+  }) async {
+    final number = await _db.createPurchase(
+      supplierId: supplierId,
+      documentType: documentType,
+      documentNumber: documentNumber,
+      owner: owner,
+      managedBy: managedBy,
+      items: items,
+      status: status,
+    );
+    await refreshAll();
+    return number;
+  }
+
+  Future<void> approvePurchase(int id, {bool reject = false, String reason = ''}) async {
+    await _db.approvePurchase(id, currentUser!, reject: reject, reason: reason);
+    await refreshAll();
+  }
+
+  Future<void> receivePurchase(int id, List<Map<String, dynamic>> items) async {
+    await _db.receivePurchase(id, currentUser!, items);
+    await refreshAll();
+  }
+
+  Future<void> startTrip({required int assetId, required String destination, required double startKm}) async {
+    await _db.startTrip(assetId: assetId, driverId: currentUser!.id, destination: destination, startKm: startKm);
+    await refreshAll();
+  }
+
+  Future<void> endTrip({required int tripId, required double endKm, required String incident, required String notes}) async {
+    await _db.endTrip(tripId: tripId, endKm: endKm, incident: incident, notes: notes);
+    await refreshAll();
+  }
+
+  Future<Map<String, dynamic>> addFuel({
+    required int assetId,
+    required double km,
+    required double gallons,
+    required double amount,
+    required String station,
+  }) async {
+    final result = await _db.addFuel(assetId: assetId, km: km, gallons: gallons, amount: amount, station: station);
+    await refreshAll();
+    return result;
+  }
+
+  Future<void> markNotificationRead(int id) async {
+    await _db.markNotificationRead(id);
+    if (currentUser != null) {
+      notifications = await _db.notifications(currentUser!.id);
+    }
+    notifyListeners();
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    if (currentUser == null) return;
+    await _db.markAllNotificationsRead(currentUser!.id);
+    notifications = await _db.notifications(currentUser!.id);
+    notifyListeners();
+  }
+
+  Future<void> resetDemo() async {
+    await _db.resetDemo();
+    currentUser = null;
+    users = await _db.users();
+    await refreshAll();
+    notifyListeners();
+  }
+
+  int get unreadNotifications => notifications.where((n) => !n.read).length;
+
+  int get pendingRequestsForMe {
+    if (currentUser == null) return 0;
+    if (currentUser!.isManager) return requests.where((r) => r.status == 'Solicitado').length;
+    if (currentUser!.isWarehouse) {
+      return requests.where((r) => r.status == 'Autorizado' || r.status == 'En preparación' || r.status == 'Listo').length;
+    }
+    return 0;
+  }
+
+  int get pendingPurchasesForMe {
+    if (currentUser == null) return 0;
+    if (currentUser!.isManager) return purchases.where((p) => p.status == 'Solicitud').length;
+    if (currentUser!.isWarehouse) return purchases.where((p) => p.status == 'Aprobado').length;
+    return 0;
+  }
+
+  int get pendingTotal => pendingRequestsForMe + pendingPurchasesForMe;
+
+  List<String> get modules {
+    if (currentUser == null) return [];
+    switch (currentUser!.role) {
+      case 'Gerente':
+        return ['Dashboard', 'Aprobaciones', 'Compras', 'Requerimiento', 'Almacén', 'Control de Activo', 'Personal', 'Finanzas', 'Ventas', 'Mantenimiento'];
+      case 'Administración':
+        return ['Compras', 'Requerimiento', 'Personal', 'Finanzas'];
+      case 'Almacenero':
+        return ['Almacén', 'Requerimiento', 'Personal'];
+      case 'Operario':
+        return ['Requerimiento', 'Personal'];
+      case 'Conductor':
+        return ['Control de Activo', 'Requerimiento', 'Personal'];
+      case 'Mecánico':
+        return ['Mantenimiento', 'Control de Activo', 'Requerimiento', 'Personal'];
+      default:
+        return ['Requerimiento', 'Personal'];
+    }
+  }
+
+  Future<List<RequestItem>> loadRequestItems(int id) => _db.requestItems(id);
+
+  Future<List<PurchaseItem>> loadPurchaseItems(int id) => _db.purchaseItems(id);
+
+  Future<List<Movement>> loadMovements(int productId) => _db.movements(productId);
+
+  Requerimiento? requestById(int id) {
+    for (final r in requests) {
+      if (r.id == id) return r;
+    }
+    return null;
+  }
+
+  Compra? purchaseById(int id) {
+    for (final p in purchases) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  Asset? assetById(int id) {
+    for (final a in assets) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  Product? productById(int id) {
+    for (final p in products) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  Trip? activeTripForAsset(int assetId) {
+    for (final t in trips) {
+      if (t.assetId == assetId && t.status == 'En ruta') return t;
+    }
+    return null;
+  }
+}
