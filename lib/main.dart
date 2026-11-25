@@ -27,11 +27,20 @@ class GaaldadiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'GAALDADI',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: const RootGate(),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.white,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: MaterialApp(
+        title: 'GAALDADI',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        home: const RootGate(),
+      ),
     );
   }
 }

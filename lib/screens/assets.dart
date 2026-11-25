@@ -109,8 +109,8 @@ class _AssetsScreenState extends State<AssetsScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: InfoRow('Km actual', a.km.toStringAsFixed(0))),
-              if (a.isVehicle) Expanded(child: InfoRow('Rendimiento', '${a.avgEfficiency.toStringAsFixed(1)} km/gal')),
+              Expanded(child: _metric('Km actual', a.km.toStringAsFixed(0))),
+              if (a.isVehicle) Expanded(child: _metric('Rendimiento', '${a.avgEfficiency.toStringAsFixed(1)} km/gal')),
             ],
           ),
           if (a.status == 'Disponible' || a.status == 'En ruta') ...[
@@ -146,6 +146,22 @@ class _AssetsScreenState extends State<AssetsScreen> {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _metric(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ],
     );
   }
 

@@ -477,13 +477,17 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final base = OutlinedButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      minimumSize: const Size(0, 44),
+    );
     return OutlinedButton(
       onPressed: onPressed,
       style: color == null
-          ? null
-          : OutlinedButton.styleFrom(
-              foregroundColor: color,
-              side: BorderSide(color: color!),
+          ? base
+          : base.copyWith(
+              foregroundColor: WidgetStatePropertyAll(color),
+              side: WidgetStatePropertyAll(BorderSide(color: color!)),
             ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -493,7 +497,13 @@ class SecondaryButton extends StatelessWidget {
             Icon(icon, size: 20),
             const SizedBox(width: 8),
           ],
-          Text(text),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );
