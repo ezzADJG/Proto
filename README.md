@@ -1,17 +1,77 @@
-# gaaldadi_app
+# GAALDADI
 
-A new Flutter project.
+Aplicación móvil de gestión integrada para operaciones mineras. Hecha con Flutter
+(Android e iOS) y Firebase.
 
-## Getting Started
+## Qué resuelve
 
-This project is a starting point for a Flutter application.
+Unifica en un solo móvil los procesos que hoy viven en papel y hojas de cálculo:
 
-A few resources to get you started if this is your first Flutter project:
+| Módulo | Alcance de la demo |
+|---|---|
+| Acceso | Login con Firebase Auth, roles y consentimiento de datos (Ley 29733) |
+| Personal | Asistencia con hora real, modo sin conexión y sincronización |
+| Requerimiento | Solicitud en 3 pasos, aprobación y entrega con descuento de stock |
+| Almacén | Inventario, stock mínimo, movimientos y recepción de compras |
+| Compras | Registro con IGV, aprobación y recepción |
+| Control de Activo | Salida/retorno de vehículos, checklist y combustible (km/gal) |
+| Dashboard | KPIs, aprobaciones pendientes y alertas para el gerente |
+| Finanzas / Ventas / Mantenimiento | Pantallas de módulo (siguiente iteración) |
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Arquitectura
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **Flutter + Material 3**, estado con `provider`.
+- **SQLite (`sqflite`)** como fuente de verdad local: la app funciona sin señal.
+- **Firebase Auth** para autenticación por correo y contraseña.
+- **Cloud Firestore** para perfiles (`users/{uid}`) y asistencia
+  (`attendance/{uid_userId_fecha}`).
+- **Cola offline**: la asistencia marcada sin conexión se guarda con
+  `synced = 0` y se envía a Firestore al pulsar "Sincronizar".
+
+Reglas de Firestore en `firestore.rules`: cada usuario lee perfiles y solo puede
+crear o leer su propia asistencia.
+
+## Requisitos
+
+- Flutter 3.50+ / Dart 3.14+
+- Proyecto Firebase `gaaldadi-a8b83` (Android e iOS ya configurados)
+- Android SDK 36 o Xcode 26+ para iOS
+
+## Ejecutar
+
+```bash
+flutter pub get
+flutter run
+```
+
+Android usa `android/app/google-services.json`. iOS usa
+`ios/Runner/GoogleService-Info.plist` y las opciones de `lib/firebase_options.dart`.
+
+## Credenciales de demo
+
+Contraseña para todas las cuentas: `Gaaldadi2026`.
+
+`gerente@gaaldadi.com`, `admin@gaaldadi.com`, `almacen@gaaldadi.com`,
+`operario1@gaaldadi.com`, `conductor1@gaaldadi.com`, `mecanico@gaaldadi.com`.
+
+El guion completo de la presentación está en [`DEMO.md`](DEMO.md).
+
+## Reglas de Firestore
+
+```bash
+firebase deploy --only firestore:rules --project gaaldadi-a8b83
+```
+
+## Estructura
+
+```
+lib/
+  main.dart              arranque, tema y ruteo por sesión
+  state.dart             estado de la app y casos de uso
+  db.dart                esquema SQLite, datos semilla y lógica de negocio
+  models.dart            modelos de datos
+  firebase_sync.dart     Auth, perfiles y sincronización de asistencia
+  firebase_options.dart  configuración de Firebase por plataforma
+  screens/               pantallas por módulo
+  widgets.dart           componentes compartidos
+```

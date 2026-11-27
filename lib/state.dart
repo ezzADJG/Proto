@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'db.dart';
+import 'firebase_sync.dart';
 import 'models.dart';
 
 class AppState extends ChangeNotifier {
@@ -24,6 +25,7 @@ class AppState extends ChangeNotifier {
   List<Attendance> attendanceHistory = [];
   int pendingAttendance = 0;
   Map<String, dynamic> stats = {};
+  String? syncError;
 
   Future<void> init() async {
     users = await _db.users();
@@ -49,31 +51,32 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> login(String username, String password) async {
-    final user = await _db.login(username, password);
-    if (user == null) return false;
+  Future<bool> login(String email, String password) async {
+    final user = await FirebaseSyncService.instance.signIn(email, password);
+    await _db.cacheCloudUser(user);
     currentUser = user;
     await refreshAll();
     return true;
   }
 
-  Future<bool> loginPin(int userId, String pin) async {
-    final user = await _db.loginPin(userId, pin);
-    if (user == null) return false;
-    currentUser = user;
-    await refreshAll();
-    return true;
-  }
+  Future<void> sendPasswordReset(String email) =>
+      FirebaseSyncService.instance.sendPasswordReset(email);
 
   Future<void> acceptConsent() async {
     if (currentUser == null) return;
+    try {
+      await FirebaseSyncService.instance.updateConsent();
+    } catch (error) {
+      debugPrint('Consentimiento guardado solo en el equipo: $error');
+    }
     await _db.setConsent(currentUser!.id);
     currentUser = currentUser!.copyWith(consented: true);
     users = await _db.users();
     notifyListeners();
   }
 
-  void logout() {
+  Future<void> logout() async {
+    await FirebaseSyncService.instance.signOut();
     currentUser = null;
     requests = [];
     purchases = [];
@@ -97,15 +100,33 @@ class AppState extends ChangeNotifier {
     pendingAttendance = await _db.pendingAttendance(user.id);
     stats = await _db.dashboardStats();
     notifyListeners();
-    return result.checkIn != null && type == 'in' ? result.checkIn! : (result.checkOut ?? '');
+    if (!offlineMode) {
+      await syncAttendanceNow(showDelay: false);
+    }
+    return result.checkIn != null && type == 'in'
+        ? result.checkIn!
+        : (result.checkOut ?? '');
   }
 
-  Future<void> syncAttendanceNow() async {
+  Future<void> syncAttendanceNow({bool showDelay = true}) async {
     if (currentUser == null) return;
     syncing = true;
+    syncError = null;
     notifyListeners();
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    await _db.syncAttendance(currentUser!.id);
+    if (showDelay) {
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    }
+    try {
+      await FirebaseSyncService.instance.syncPendingAttendance(
+        currentUser!.id,
+        await _db.pendingAttendanceRecords(currentUser!.id),
+        onSynced: _db.markAttendanceSynced,
+      );
+    } catch (error) {
+      syncError = kDebugMode
+          ? 'No se pudo sincronizar: $error'
+          : 'No se pudo sincronizar. Se conservará en el equipo.';
+    }
     pendingAttendance = await _db.pendingAttendance(currentUser!.id);
     attendanceToday = await _db.attendanceToday(currentUser!.id);
     attendanceHistory = await _db.attendanceHistory(currentUser!.id);
@@ -130,7 +151,11 @@ class AppState extends ChangeNotifier {
     return number;
   }
 
-  Future<void> approveRequest(int id, {bool reject = false, String reason = ''}) async {
+  Future<void> approveRequest(
+    int id, {
+    bool reject = false,
+    String reason = '',
+  }) async {
     await _db.approveRequest(id, currentUser!, reject: reject, reason: reason);
     await refreshAll();
   }
@@ -140,7 +165,10 @@ class AppState extends ChangeNotifier {
     await refreshAll();
   }
 
-  Future<Map<String, dynamic>> deliverRequest(int id, List<Map<String, dynamic>> items) async {
+  Future<Map<String, dynamic>> deliverRequest(
+    int id,
+    List<Map<String, dynamic>> items,
+  ) async {
     final result = await _db.deliverRequest(id, currentUser!, items);
     await refreshAll();
     return result;
@@ -168,7 +196,11 @@ class AppState extends ChangeNotifier {
     return number;
   }
 
-  Future<void> approvePurchase(int id, {bool reject = false, String reason = ''}) async {
+  Future<void> approvePurchase(
+    int id, {
+    bool reject = false,
+    String reason = '',
+  }) async {
     await _db.approvePurchase(id, currentUser!, reject: reject, reason: reason);
     await refreshAll();
   }
@@ -178,13 +210,32 @@ class AppState extends ChangeNotifier {
     await refreshAll();
   }
 
-  Future<void> startTrip({required int assetId, required String destination, required double startKm}) async {
-    await _db.startTrip(assetId: assetId, driverId: currentUser!.id, destination: destination, startKm: startKm);
+  Future<void> startTrip({
+    required int assetId,
+    required String destination,
+    required double startKm,
+  }) async {
+    await _db.startTrip(
+      assetId: assetId,
+      driverId: currentUser!.id,
+      destination: destination,
+      startKm: startKm,
+    );
     await refreshAll();
   }
 
-  Future<void> endTrip({required int tripId, required double endKm, required String incident, required String notes}) async {
-    await _db.endTrip(tripId: tripId, endKm: endKm, incident: incident, notes: notes);
+  Future<void> endTrip({
+    required int tripId,
+    required double endKm,
+    required String incident,
+    required String notes,
+  }) async {
+    await _db.endTrip(
+      tripId: tripId,
+      endKm: endKm,
+      incident: incident,
+      notes: notes,
+    );
     await refreshAll();
   }
 
@@ -195,7 +246,13 @@ class AppState extends ChangeNotifier {
     required double amount,
     required String station,
   }) async {
-    final result = await _db.addFuel(assetId: assetId, km: km, gallons: gallons, amount: amount, station: station);
+    final result = await _db.addFuel(
+      assetId: assetId,
+      km: km,
+      gallons: gallons,
+      amount: amount,
+      station: station,
+    );
     await refreshAll();
     return result;
   }
@@ -216,6 +273,12 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> resetDemo() async {
+    try {
+      await FirebaseSyncService.instance.resetConsent();
+    } catch (error) {
+      debugPrint('No se pudo reiniciar el consentimiento en Firestore: $error');
+    }
+    await FirebaseSyncService.instance.signOut();
     await _db.resetDemo();
     currentUser = null;
     users = await _db.users();
@@ -227,17 +290,27 @@ class AppState extends ChangeNotifier {
 
   int get pendingRequestsForMe {
     if (currentUser == null) return 0;
-    if (currentUser!.isManager) return requests.where((r) => r.status == 'Solicitado').length;
+    if (currentUser!.isManager)
+      return requests.where((r) => r.status == 'Solicitado').length;
     if (currentUser!.isWarehouse) {
-      return requests.where((r) => r.status == 'Autorizado' || r.status == 'En preparación' || r.status == 'Listo').length;
+      return requests
+          .where(
+            (r) =>
+                r.status == 'Autorizado' ||
+                r.status == 'En preparación' ||
+                r.status == 'Listo',
+          )
+          .length;
     }
     return 0;
   }
 
   int get pendingPurchasesForMe {
     if (currentUser == null) return 0;
-    if (currentUser!.isManager) return purchases.where((p) => p.status == 'Solicitud').length;
-    if (currentUser!.isWarehouse) return purchases.where((p) => p.status == 'Aprobado').length;
+    if (currentUser!.isManager)
+      return purchases.where((p) => p.status == 'Solicitud').length;
+    if (currentUser!.isWarehouse)
+      return purchases.where((p) => p.status == 'Aprobado').length;
     return 0;
   }
 
@@ -247,7 +320,18 @@ class AppState extends ChangeNotifier {
     if (currentUser == null) return [];
     switch (currentUser!.role) {
       case 'Gerente':
-        return ['Dashboard', 'Aprobaciones', 'Compras', 'Requerimiento', 'Almacén', 'Control de Activo', 'Personal', 'Finanzas', 'Ventas', 'Mantenimiento'];
+        return [
+          'Dashboard',
+          'Aprobaciones',
+          'Compras',
+          'Requerimiento',
+          'Almacén',
+          'Control de Activo',
+          'Personal',
+          'Finanzas',
+          'Ventas',
+          'Mantenimiento',
+        ];
       case 'Administración':
         return ['Compras', 'Requerimiento', 'Personal', 'Finanzas'];
       case 'Almacenero':
@@ -257,7 +341,12 @@ class AppState extends ChangeNotifier {
       case 'Conductor':
         return ['Control de Activo', 'Requerimiento', 'Personal'];
       case 'Mecánico':
-        return ['Mantenimiento', 'Control de Activo', 'Requerimiento', 'Personal'];
+        return [
+          'Mantenimiento',
+          'Control de Activo',
+          'Requerimiento',
+          'Personal',
+        ];
       default:
         return ['Requerimiento', 'Personal'];
     }
@@ -267,7 +356,8 @@ class AppState extends ChangeNotifier {
 
   Future<List<PurchaseItem>> loadPurchaseItems(int id) => _db.purchaseItems(id);
 
-  Future<List<Movement>> loadMovements(int productId) => _db.movements(productId);
+  Future<List<Movement>> loadMovements(int productId) =>
+      _db.movements(productId);
 
   Requerimiento? requestById(int id) {
     for (final r in requests) {

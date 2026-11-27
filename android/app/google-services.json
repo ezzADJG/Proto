@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "731371229475",
+    "project_id": "gaaldadi-a8b83",
+    "storage_bucket": "gaaldadi-a8b83.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:731371229475:android:d0253c7b17760bef72bc96",
+        "android_client_info": {
+          "package_name": "com.gaaldadi.gaaldadi_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDo_sYtUFp23n4t5KYvRgDracjvq5Gmqs8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

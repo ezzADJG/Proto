@@ -50,7 +50,11 @@ class _HomeShellState extends State<HomeShell> {
           selectedFontSize: 11,
           unselectedFontSize: 11,
           items: [
-            const BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Inicio'),
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined),
+              activeIcon: Icon(Icons.home),
+              label: 'Inicio',
+            ),
             BottomNavigationBarItem(
               icon: Badge(
                 isLabelVisible: state.pendingTotal > 0,
@@ -77,7 +81,11 @@ class _HomeShellState extends State<HomeShell> {
               ),
               label: 'Notificaciones',
             ),
-            const BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person), label: 'Perfil'),
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              activeIcon: Icon(Icons.person),
+              label: 'Perfil',
+            ),
           ],
         ),
       ),
@@ -117,25 +125,39 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Hola, $firstName',
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: AppColors.navy),
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.navy,
+                        ),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         '${user.role} · ${user.area}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primarySoft,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     DateFormat('EEE d MMM', 'es').format(DateTime.now()),
-                    style: const TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -182,7 +204,10 @@ class HomeScreen extends StatelessWidget {
               'Módulos',
               action: Text(
                 '${state.modules.length} disponibles',
-                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -201,7 +226,10 @@ class HomeScreen extends StatelessWidget {
             const Center(
               child: Text(
                 'GAALDADI · versión demo local',
-                style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 10.5,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           ],
@@ -215,7 +243,14 @@ class HomeScreen extends StatelessWidget {
     if (module == 'Compras') return state.pendingPurchasesForMe;
     if (module == 'Requerimiento') return state.pendingRequestsForMe;
     if (module == 'Almacén') {
-      return state.requests.where((r) => r.status == 'Autorizado' || r.status == 'En preparación' || r.status == 'Listo').length;
+      return state.requests
+          .where(
+            (r) =>
+                r.status == 'Autorizado' ||
+                r.status == 'En preparación' ||
+                r.status == 'Listo',
+          )
+          .length;
     }
     return null;
   }
@@ -223,25 +258,65 @@ class HomeScreen extends StatelessWidget {
   _ModuleInfo _moduleInfo(String module) {
     switch (module) {
       case 'Dashboard':
-        return const _ModuleInfo(Icons.insights, AppColors.dashboard, 'KPIs y alertas del negocio');
+        return const _ModuleInfo(
+          Icons.insights,
+          AppColors.dashboard,
+          'KPIs y alertas del negocio',
+        );
       case 'Aprobaciones':
-        return const _ModuleInfo(Icons.fact_check_outlined, AppColors.primary, 'Requerimientos y compras pendientes');
+        return const _ModuleInfo(
+          Icons.fact_check_outlined,
+          AppColors.primary,
+          'Requerimientos y compras pendientes',
+        );
       case 'Compras':
-        return const _ModuleInfo(Icons.shopping_cart_outlined, AppColors.compras, 'Registro, aprobación y recepción');
+        return const _ModuleInfo(
+          Icons.shopping_cart_outlined,
+          AppColors.compras,
+          'Registro, aprobación y recepción',
+        );
       case 'Requerimiento':
-        return const _ModuleInfo(Icons.assignment_outlined, AppColors.requerimiento, 'Pide materiales en 3 pasos');
+        return const _ModuleInfo(
+          Icons.assignment_outlined,
+          AppColors.requerimiento,
+          'Pide materiales en 3 pasos',
+        );
       case 'Almacén':
-        return const _ModuleInfo(Icons.warehouse_outlined, AppColors.almacen, 'Stock, entregas y conteo');
+        return const _ModuleInfo(
+          Icons.warehouse_outlined,
+          AppColors.almacen,
+          'Stock, entregas y conteo',
+        );
       case 'Control de Activo':
-        return const _ModuleInfo(Icons.local_shipping_outlined, AppColors.activo, 'Vehículos, viajes y combustible');
+        return const _ModuleInfo(
+          Icons.local_shipping_outlined,
+          AppColors.activo,
+          'Vehículos, viajes y combustible',
+        );
       case 'Personal':
-        return const _ModuleInfo(Icons.badge_outlined, AppColors.personal, 'Asistencia, horas y boletas');
+        return const _ModuleInfo(
+          Icons.badge_outlined,
+          AppColors.personal,
+          'Asistencia, horas y boletas',
+        );
       case 'Finanzas':
-        return const _ModuleInfo(Icons.account_balance_outlined, AppColors.finanzas, 'Por pagar, por cobrar y caja');
+        return const _ModuleInfo(
+          Icons.account_balance_outlined,
+          AppColors.finanzas,
+          'Por pagar, por cobrar y caja',
+        );
       case 'Ventas':
-        return const _ModuleInfo(Icons.trending_up, AppColors.ventas, 'Servicios, despachos y cobros');
+        return const _ModuleInfo(
+          Icons.trending_up,
+          AppColors.ventas,
+          'Servicios, despachos y cobros',
+        );
       case 'Mantenimiento':
-        return const _ModuleInfo(Icons.build_outlined, AppColors.mantenimiento, 'Órdenes preventivas y correctivas');
+        return const _ModuleInfo(
+          Icons.build_outlined,
+          AppColors.mantenimiento,
+          'Órdenes preventivas y correctivas',
+        );
       default:
         return const _ModuleInfo(Icons.apps, AppColors.primary, '');
     }
@@ -311,8 +386,18 @@ class HomeScreen extends StatelessWidget {
                     top: -4,
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
-                      child: Text('$badge', style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w600)),
+                      decoration: const BoxDecoration(
+                        color: AppColors.error,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        '$badge',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 8,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -321,7 +406,11 @@ class HomeScreen extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 10.5, height: 1.2, fontWeight: FontWeight.w500),
+              style: const TextStyle(
+                fontSize: 10.5,
+                height: 1.2,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
         ),
@@ -334,7 +423,9 @@ class HomeScreen extends StatelessWidget {
     final user = state.currentUser!;
     showModalBottomSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(18),
@@ -349,8 +440,20 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(user.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                        Text('${user.role} · ${user.area}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        Text(
+                          user.name,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '${user.role} · ${user.area}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -358,7 +461,10 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               ListTile(
-                leading: const Icon(Icons.person_outline, color: AppColors.primary),
+                leading: const Icon(
+                  Icons.person_outline,
+                  color: AppColors.primary,
+                ),
                 title: const Text('Perfil'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -366,7 +472,10 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.notifications_outlined, color: AppColors.primary),
+                leading: const Icon(
+                  Icons.notifications_outlined,
+                  color: AppColors.primary,
+                ),
                 title: const Text('Notificaciones'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -374,7 +483,10 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.help_outline, color: AppColors.primary),
+                leading: const Icon(
+                  Icons.help_outline,
+                  color: AppColors.primary,
+                ),
                 title: const Text('Ayuda'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -382,25 +494,36 @@ class HomeScreen extends StatelessWidget {
                     context: context,
                     builder: (_) => AlertDialog(
                       title: const Text('Ayuda'),
-                      content: const Text('Usa los accesos rápidos para marcar asistencia o crear un requerimiento. Cada módulo muestra solo lo que tu rol puede hacer.'),
-                      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Entendido'))],
+                      content: const Text(
+                        'Usa los accesos rápidos para marcar asistencia o crear un requerimiento. Cada módulo muestra solo lo que tu rol puede hacer.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('Entendido'),
+                        ),
+                      ],
                     ),
                   );
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.logout, color: AppColors.error),
-                title: const Text('Cerrar sesión', style: TextStyle(color: AppColors.error)),
+                title: const Text(
+                  'Cerrar sesión',
+                  style: TextStyle(color: AppColors.error),
+                ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final ok = await showConfirmDialog(
                     context,
                     title: '¿Cerrar sesión?',
-                    message: 'Tus registros guardados en el equipo se conservan.',
+                    message:
+                        'Tus registros guardados en el equipo se conservan.',
                     confirmText: 'Cerrar sesión',
                     danger: true,
                   );
-                  if (ok) state.logout();
+                  if (ok) await state.logout();
                 },
               ),
             ],
@@ -427,7 +550,8 @@ class PendingScreen extends StatelessWidget {
     final user = state.currentUser!;
     final reqs = state.requests.where((r) {
       if (user.isManager) return r.status == 'Solicitado';
-      if (user.isWarehouse) return ['Autorizado', 'En preparación', 'Listo'].contains(r.status);
+      if (user.isWarehouse)
+        return ['Autorizado', 'En preparación', 'Listo'].contains(r.status);
       return false;
     }).toList();
     final comps = state.purchases.where((p) {
@@ -454,75 +578,115 @@ class PendingScreen extends StatelessWidget {
           if (reqs.isNotEmpty) ...[
             SectionTitle('Requerimientos (${reqs.length})'),
             const SizedBox(height: 10),
-            ...reqs.map((r) => AppCard(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => user.isWarehouse ? AttendRequestScreen(requestId: r.id) : RequestDetailScreen(requestId: r.id),
+            ...reqs.map(
+              (r) => AppCard(
+                margin: const EdgeInsets.only(bottom: 10),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => user.isWarehouse
+                        ? AttendRequestScreen(requestId: r.id)
+                        : RequestDetailScreen(requestId: r.id),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: AppColors.requerimiento.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: const Icon(
+                        Icons.assignment_outlined,
+                        color: AppColors.requerimiento,
+                        size: 20,
+                      ),
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          color: AppColors.requerimiento.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: const Icon(Icons.assignment_outlined, color: AppColors.requerimiento, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${r.number} · ${r.requesterName}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '${r.itemCount} productos · ${r.area}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${r.number} · ${r.requesterName}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                            Text('${r.itemCount} productos · ${r.area}', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                          ],
-                        ),
-                      ),
-                      StatusChip(r.status, small: true),
-                    ],
-                  ),
-                )),
+                    ),
+                    StatusChip(r.status, small: true),
+                  ],
+                ),
+              ),
+            ),
           ],
           if (comps.isNotEmpty) ...[
             const SizedBox(height: 8),
             SectionTitle('Compras (${comps.length})'),
             const SizedBox(height: 10),
-            ...comps.map((p) => AppCard(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => user.isWarehouse ? ReceivePurchaseScreen(purchaseId: p.id) : PurchaseDetailScreen(purchaseId: p.id),
+            ...comps.map(
+              (p) => AppCard(
+                margin: const EdgeInsets.only(bottom: 10),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => user.isWarehouse
+                        ? ReceivePurchaseScreen(purchaseId: p.id)
+                        : PurchaseDetailScreen(purchaseId: p.id),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: AppColors.compras.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: const Icon(
+                        Icons.shopping_cart_outlined,
+                        color: AppColors.compras,
+                        size: 20,
+                      ),
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          color: AppColors.compras.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: const Icon(Icons.shopping_cart_outlined, color: AppColors.compras, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${p.number} · ${p.supplierName}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '${p.itemCount} productos · ${money(p.total)}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${p.number} · ${p.supplierName}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                            Text('${p.itemCount} productos · ${money(p.total)}', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                          ],
-                        ),
-                      ),
-                      StatusChip(p.status, small: true),
-                    ],
-                  ),
-                )),
+                    ),
+                    StatusChip(p.status, small: true),
+                  ],
+                ),
+              ),
+            ),
           ],
         ],
       ),
@@ -544,11 +708,16 @@ class NotificationsScreen extends StatelessWidget {
       userName: user.name,
       trailing: IconButton(
         tooltip: 'Marcar todas como leídas',
-        onPressed: list.isEmpty ? null : () => context.read<AppState>().markAllNotificationsRead(),
+        onPressed: list.isEmpty
+            ? null
+            : () => context.read<AppState>().markAllNotificationsRead(),
         icon: const Icon(Icons.done_all, color: Colors.white),
       ),
       child: list.isEmpty
-          ? const EmptyState(message: 'No tienes notificaciones.', icon: Icons.notifications_none)
+          ? const EmptyState(
+              message: 'No tienes notificaciones.',
+              icon: Icons.notifications_none,
+            )
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -562,7 +731,12 @@ class NotificationsScreen extends StatelessWidget {
                         builder: (_) => AlertDialog(
                           title: Text(n.title),
                           content: Text(n.body),
-                          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar'))],
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('Cerrar'),
+                            ),
+                          ],
                         ),
                       );
                     },
@@ -575,7 +749,11 @@ class NotificationsScreen extends StatelessWidget {
                             color: _notifColor(n.type).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(9),
                           ),
-                          child: Icon(_notifIcon(n.type), color: _notifColor(n.type), size: 19),
+                          child: Icon(
+                            _notifIcon(n.type),
+                            color: _notifColor(n.type),
+                            size: 19,
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -589,7 +767,9 @@ class NotificationsScreen extends StatelessWidget {
                                       n.title,
                                       style: TextStyle(
                                         fontSize: 13,
-                                        fontWeight: n.read ? FontWeight.w500 : FontWeight.w600,
+                                        fontWeight: n.read
+                                            ? FontWeight.w500
+                                            : FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -597,14 +777,30 @@ class NotificationsScreen extends StatelessWidget {
                                     Container(
                                       width: 8,
                                       height: 8,
-                                      decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.primary,
+                                        shape: BoxShape.circle,
+                                      ),
                                     ),
                                 ],
                               ),
                               const SizedBox(height: 2),
-                              Text(n.body, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.35)),
+                              Text(
+                                n.body,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppColors.textSecondary,
+                                  height: 1.35,
+                                ),
+                              ),
                               const SizedBox(height: 4),
-                              Text(shortDateTime(n.createdAt), style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                              Text(
+                                shortDateTime(n.createdAt),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -671,11 +867,30 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 AvatarCircle(name: user.name, size: 72),
                 const SizedBox(height: 12),
-                Text(user.name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                Text(
+                  user.name,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text('${user.role} · ${user.area}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                Text(
+                  '${user.role} · ${user.area}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text('@${user.username}', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                Text(
+                  '@${user.username}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -685,37 +900,69 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.lock_outline, color: AppColors.primary),
+                  leading: const Icon(
+                    Icons.lock_outline,
+                    color: AppColors.primary,
+                  ),
                   title: const Text('Cambiar contraseña o PIN'),
-                  trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: AppColors.textSecondary,
+                  ),
                   onTap: () => showDialog<void>(
                     context: context,
                     builder: (_) => AlertDialog(
                       title: const Text('Cambiar contraseña o PIN'),
-                      content: const Text('Por seguridad, el administrador gestiona el cambio de credenciales. Solicítalo en Administración.'),
-                      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Entendido'))],
+                      content: const Text(
+                        'Por seguridad, el administrador gestiona el cambio de credenciales. Solicítalo en Administración.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('Entendido'),
+                        ),
+                      ],
                     ),
                   ),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.help_outline, color: AppColors.primary),
+                  leading: const Icon(
+                    Icons.help_outline,
+                    color: AppColors.primary,
+                  ),
                   title: const Text('Ayuda y videos cortos'),
-                  trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: AppColors.textSecondary,
+                  ),
                   onTap: () => showDialog<void>(
                     context: context,
                     builder: (_) => AlertDialog(
                       title: const Text('Ayuda'),
-                      content: const Text('1. Marca tu asistencia al llegar y al salir.\n2. Pide materiales desde Requerimiento.\n3. Revisa tus notificaciones y pendientes.\n4. Si no hay señal, tus registros se guardan y sincronizan después.'),
-                      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar'))],
+                      content: const Text(
+                        '1. Marca tu asistencia al llegar y al salir.\n2. Pide materiales desde Requerimiento.\n3. Revisa tus notificaciones y pendientes.\n4. Si no hay señal, tus registros se guardan y sincronizan después.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('Cerrar'),
+                        ),
+                      ],
                     ),
                   ),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.restart_alt, color: AppColors.warning),
+                  leading: const Icon(
+                    Icons.restart_alt,
+                    color: AppColors.warning,
+                  ),
                   title: const Text('Restablecer datos de demo'),
-                  subtitle: const Text('Vuelve a cargar los datos iniciales', style: TextStyle(fontSize: 11)),
+                  subtitle: const Text(
+                    'Vuelve a cargar los datos iniciales',
+                    style: TextStyle(fontSize: 11),
+                  ),
                   onTap: () async {
                     final ok = await showConfirmDialog(
                       context,
@@ -730,16 +977,20 @@ class ProfileScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.logout, color: AppColors.error),
-                  title: const Text('Cerrar sesión', style: TextStyle(color: AppColors.error)),
+                  title: const Text(
+                    'Cerrar sesión',
+                    style: TextStyle(color: AppColors.error),
+                  ),
                   onTap: () async {
                     final ok = await showConfirmDialog(
                       context,
                       title: '¿Cerrar sesión?',
-                      message: 'Tus registros guardados en el equipo se conservan.',
+                      message:
+                          'Tus registros guardados en el equipo se conservan.',
                       confirmText: 'Cerrar sesión',
                       danger: true,
                     );
-                    if (ok) state.logout();
+                    if (ok) await state.logout();
                   },
                 ),
               ],
@@ -747,7 +998,10 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Center(
-            child: Text('GAALDADI 1.0.0 · demo local', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            child: Text(
+              'GAALDADI 1.0.0 · demo local',
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+            ),
           ),
         ],
       ),

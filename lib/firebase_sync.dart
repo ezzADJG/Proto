@@ -1,0 +1,154 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide User;
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+
+import 'firebase_options.dart';
+import 'models.dart';
+
+class FirebaseSyncService {
+  FirebaseSyncService._();
+
+  static final FirebaseSyncService instance = FirebaseSyncService._();
+
+  bool _initialized = false;
+  String? _initializationError;
+
+  bool get isInitialized => _initialized;
+
+  Future<void> initialize() async {
+    if (_initialized) return;
+
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
+
+      if (kDebugMode && const bool.fromEnvironment('USE_FIREBASE_EMULATORS')) {
+        final host = kIsWeb || defaultTargetPlatform != TargetPlatform.android
+            ? '127.0.0.1'
+            : '10.0.2.2';
+        await FirebaseAuth.instance.useAuthEmulator(host, 9099);
+        FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+      }
+
+      _initialized = true;
+      _initializationError = null;
+    } catch (error) {
+      _initialized = false;
+      _initializationError = error.toString();
+      debugPrint('Firebase no disponible: $error');
+    }
+  }
+
+  Future<User> signIn(String email, String password) async {
+    if (!_initialized) await initialize();
+    if (!_initialized) {
+      throw StateError(_initializationError ?? 'Firebase no está disponible');
+    }
+
+    final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+    final firebaseUser = credential.user;
+    if (firebaseUser == null) {
+      throw StateError('Firebase Auth no devolvió un usuario');
+    }
+
+    final profile = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(firebaseUser.uid)
+        .get();
+    final data = profile.data();
+    if (!profile.exists || data == null) {
+      await FirebaseAuth.instance.signOut();
+      throw StateError(
+        'La cuenta no tiene perfil GAALDADI. Contacta al administrador.',
+      );
+    }
+
+    final localId = data['localId'];
+    final name = data['name'];
+    final role = data['role'];
+    if (localId is! num || name is! String || role is! String) {
+      await FirebaseAuth.instance.signOut();
+      throw StateError('El perfil GAALDADI está incompleto en Firestore.');
+    }
+
+    return User(
+      id: localId.toInt(),
+      username: (data['username'] as String?) ?? firebaseUser.email ?? email,
+      name: name,
+      role: role,
+      area: (data['area'] as String?) ?? '',
+      consented: data['consented'] == true,
+    );
+  }
+
+  Future<void> sendPasswordReset(String email) async {
+    if (!_initialized) await initialize();
+    if (!_initialized) {
+      throw StateError(_initializationError ?? 'Firebase no está disponible');
+    }
+    await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+  }
+
+  Future<void> updateConsent() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      throw StateError('No hay una sesión de Firebase autenticada');
+    }
+    await FirebaseFirestore.instance.collection('users').doc(uid).update({
+      'consented': true,
+    });
+  }
+
+  /// Vuelve a dejar el consentimiento pendiente para repetir la demo.
+  Future<void> resetConsent() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    await FirebaseFirestore.instance.collection('users').doc(uid).update({
+      'consented': false,
+    });
+  }
+
+  Future<void> signOut() => FirebaseAuth.instance.signOut();
+
+  Future<void> syncPendingAttendance(
+    int userId,
+    List<Attendance> records, {
+    required Future<void> Function(int attendanceId) onSynced,
+  }) async {
+    if (!_initialized) {
+      throw StateError(_initializationError ?? 'Firebase no está disponible');
+    }
+
+    final authUser = FirebaseAuth.instance.currentUser;
+    if (authUser == null) {
+      throw StateError('No hay una sesión de Firebase autenticada');
+    }
+
+    final collection = FirebaseFirestore.instance.collection('attendance');
+
+    for (final record in records) {
+      await collection
+          .doc('${authUser.uid}_${record.userId}_${record.date}')
+          .set({
+            'authUid': authUser.uid,
+            'localId': record.id,
+            'userId': record.userId,
+            'date': record.date,
+            'checkIn': record.checkIn,
+            'checkOut': record.checkOut,
+            'capturedOffline': record.offline,
+            'offline': false,
+            'syncedAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+      await onSynced(record.id);
+    }
+  }
+}

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
+import 'firebase_sync.dart';
 import 'screens/auth.dart';
 import 'screens/home.dart';
 import 'state.dart';
@@ -10,6 +11,7 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await FirebaseSyncService.instance.initialize();
   await initializeDateFormatting('es', null);
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   final state = AppState();

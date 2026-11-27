@@ -4,7 +4,6 @@ class User {
   final String name;
   final String role;
   final String area;
-  final String pin;
   final bool consented;
 
   const User({
@@ -13,19 +12,17 @@ class User {
     required this.name,
     required this.role,
     required this.area,
-    required this.pin,
     required this.consented,
   });
 
   factory User.fromMap(Map<String, dynamic> m) => User(
-        id: m['id'] as int,
-        username: m['username'] as String,
-        name: m['name'] as String,
-        role: m['role'] as String,
-        area: (m['area'] ?? '') as String,
-        pin: (m['pin'] ?? '') as String,
-        consented: (m['consented'] as int? ?? 0) == 1,
-      );
+    id: m['id'] as int,
+    username: m['username'] as String,
+    name: m['name'] as String,
+    role: m['role'] as String,
+    area: (m['area'] ?? '') as String,
+    consented: m['consented'] == true || (m['consented'] as int? ?? 0) == 1,
+  );
 
   bool get isManager => role == 'Gerente';
   bool get isWarehouse => role == 'Almacenero';
@@ -35,14 +32,13 @@ class User {
   bool get isMechanic => role == 'Mecánico';
 
   User copyWith({bool? consented}) => User(
-        id: id,
-        username: username,
-        name: name,
-        role: role,
-        area: area,
-        pin: pin,
-        consented: consented ?? this.consented,
-      );
+    id: id,
+    username: username,
+    name: name,
+    role: role,
+    area: area,
+    consented: consented ?? this.consented,
+  );
 }
 
 class Product {
@@ -71,17 +67,17 @@ class Product {
   });
 
   factory Product.fromMap(Map<String, dynamic> m) => Product(
-        id: m['id'] as int,
-        code: (m['code'] ?? '') as String,
-        name: m['name'] as String,
-        category: m['category'] as String,
-        unit: (m['unit'] ?? '') as String,
-        stock: (m['stock'] as num).toDouble(),
-        minStock: (m['minStock'] as num).toDouble(),
-        maxStock: (m['maxStock'] as num).toDouble(),
-        location: (m['location'] ?? '') as String,
-        price: (m['price'] as num).toDouble(),
-      );
+    id: m['id'] as int,
+    code: (m['code'] ?? '') as String,
+    name: m['name'] as String,
+    category: m['category'] as String,
+    unit: (m['unit'] ?? '') as String,
+    stock: (m['stock'] as num).toDouble(),
+    minStock: (m['minStock'] as num).toDouble(),
+    maxStock: (m['maxStock'] as num).toDouble(),
+    location: (m['location'] ?? '') as String,
+    price: (m['price'] as num).toDouble(),
+  );
 
   bool get lowStock => stock <= minStock;
   bool get mediumStock => stock > minStock && stock <= minStock * 1.5;
@@ -109,15 +105,15 @@ class RequestItem {
   });
 
   factory RequestItem.fromMap(Map<String, dynamic> m) => RequestItem(
-        id: m['id'] as int,
-        requestId: m['requestId'] as int,
-        productId: m['productId'] as int,
-        productName: (m['productName'] ?? '') as String,
-        unit: (m['unit'] ?? '') as String,
-        requestedQty: (m['requestedQty'] as num).toDouble(),
-        approvedQty: (m['approvedQty'] as num).toDouble(),
-        deliveredQty: (m['deliveredQty'] as num).toDouble(),
-      );
+    id: m['id'] as int,
+    requestId: m['requestId'] as int,
+    productId: m['productId'] as int,
+    productName: (m['productName'] ?? '') as String,
+    unit: (m['unit'] ?? '') as String,
+    requestedQty: (m['requestedQty'] as num).toDouble(),
+    approvedQty: (m['approvedQty'] as num).toDouble(),
+    deliveredQty: (m['deliveredQty'] as num).toDouble(),
+  );
 }
 
 class Requerimiento {
@@ -154,21 +150,21 @@ class Requerimiento {
   });
 
   factory Requerimiento.fromMap(Map<String, dynamic> m) => Requerimiento(
-        id: m['id'] as int,
-        number: m['number'] as String,
-        requesterId: m['requesterId'] as int,
-        requesterName: (m['requesterName'] ?? '') as String,
-        area: (m['area'] ?? '') as String,
-        priority: (m['priority'] ?? 'Normal') as String,
-        status: m['status'] as String,
-        reason: (m['reason'] ?? '') as String,
-        rejectionReason: (m['rejectionReason'] ?? '') as String,
-        createdAt: m['createdAt'] as String,
-        approvedBy: m['approvedBy'] as int?,
-        approvedAt: m['approvedAt'] as String?,
-        deliveredAt: m['deliveredAt'] as String?,
-        itemCount: (m['itemCount'] as int? ?? 0),
-      );
+    id: m['id'] as int,
+    number: m['number'] as String,
+    requesterId: m['requesterId'] as int,
+    requesterName: (m['requesterName'] ?? '') as String,
+    area: (m['area'] ?? '') as String,
+    priority: (m['priority'] ?? 'Normal') as String,
+    status: m['status'] as String,
+    reason: (m['reason'] ?? '') as String,
+    rejectionReason: (m['rejectionReason'] ?? '') as String,
+    createdAt: m['createdAt'] as String,
+    approvedBy: m['approvedBy'] as int?,
+    approvedAt: m['approvedAt'] as String?,
+    deliveredAt: m['deliveredAt'] as String?,
+    itemCount: (m['itemCount'] as int? ?? 0),
+  );
 
   bool get urgent => priority == 'Urgente';
 }
@@ -195,15 +191,15 @@ class PurchaseItem {
   });
 
   factory PurchaseItem.fromMap(Map<String, dynamic> m) => PurchaseItem(
-        id: m['id'] as int,
-        purchaseId: m['purchaseId'] as int,
-        productId: m['productId'] as int,
-        productName: (m['productName'] ?? '') as String,
-        unit: (m['unit'] ?? '') as String,
-        quantity: (m['quantity'] as num).toDouble(),
-        price: (m['price'] as num).toDouble(),
-        receivedQty: (m['receivedQty'] as num? ?? 0).toDouble(),
-      );
+    id: m['id'] as int,
+    purchaseId: m['purchaseId'] as int,
+    productId: m['productId'] as int,
+    productName: (m['productName'] ?? '') as String,
+    unit: (m['unit'] ?? '') as String,
+    quantity: (m['quantity'] as num).toDouble(),
+    price: (m['price'] as num).toDouble(),
+    receivedQty: (m['receivedQty'] as num? ?? 0).toDouble(),
+  );
 
   double get total => quantity * price;
 }
@@ -250,27 +246,29 @@ class Compra {
   });
 
   factory Compra.fromMap(Map<String, dynamic> m) => Compra(
-        id: m['id'] as int,
-        number: m['number'] as String,
-        supplierId: m['supplierId'] as int,
-        supplierName: (m['supplierName'] ?? '') as String,
-        documentType: (m['documentType'] ?? '') as String,
-        documentNumber: (m['documentNumber'] ?? '') as String,
-        currency: (m['currency'] ?? 'Soles') as String,
-        owner: (m['owner'] ?? '') as String,
-        managedBy: (m['managedBy'] ?? '') as String,
-        status: m['status'] as String,
-        subtotal: (m['subtotal'] as num).toDouble(),
-        igv: (m['igv'] as num).toDouble(),
-        total: (m['total'] as num).toDouble(),
-        createdAt: m['createdAt'] as String,
-        approvedAt: m['approvedAt'] as String?,
-        receivedAt: m['receivedAt'] as String?,
-        rejectionReason: (m['rejectionReason'] ?? '') as String,
-        itemCount: (m['itemCount'] as int? ?? 0),
-      );
+    id: m['id'] as int,
+    number: m['number'] as String,
+    supplierId: m['supplierId'] as int,
+    supplierName: (m['supplierName'] ?? '') as String,
+    documentType: (m['documentType'] ?? '') as String,
+    documentNumber: (m['documentNumber'] ?? '') as String,
+    currency: (m['currency'] ?? 'Soles') as String,
+    owner: (m['owner'] ?? '') as String,
+    managedBy: (m['managedBy'] ?? '') as String,
+    status: m['status'] as String,
+    subtotal: (m['subtotal'] as num).toDouble(),
+    igv: (m['igv'] as num).toDouble(),
+    total: (m['total'] as num).toDouble(),
+    createdAt: m['createdAt'] as String,
+    approvedAt: m['approvedAt'] as String?,
+    receivedAt: m['receivedAt'] as String?,
+    rejectionReason: (m['rejectionReason'] ?? '') as String,
+    itemCount: (m['itemCount'] as int? ?? 0),
+  );
 
-  String get documentLabel => documentType.isEmpty ? 'Sin comprobante' : '$documentType ${documentNumber.isEmpty ? '' : documentNumber}';
+  String get documentLabel => documentType.isEmpty
+      ? 'Sin comprobante'
+      : '$documentType ${documentNumber.isEmpty ? '' : documentNumber}';
 }
 
 class Asset {
@@ -301,20 +299,21 @@ class Asset {
   });
 
   factory Asset.fromMap(Map<String, dynamic> m) => Asset(
-        id: m['id'] as int,
-        type: m['type'] as String,
-        plate: m['plate'] as String,
-        brand: (m['brand'] ?? '') as String,
-        model: (m['model'] ?? '') as String,
-        year: (m['year'] as int? ?? 0),
-        km: (m['km'] as num).toDouble(),
-        avgEfficiency: (m['avgEfficiency'] as num).toDouble(),
-        status: m['status'] as String,
-        soatExpiry: (m['soatExpiry'] ?? '') as String,
-        reviewExpiry: (m['reviewExpiry'] ?? '') as String,
-      );
+    id: m['id'] as int,
+    type: m['type'] as String,
+    plate: m['plate'] as String,
+    brand: (m['brand'] ?? '') as String,
+    model: (m['model'] ?? '') as String,
+    year: (m['year'] as int? ?? 0),
+    km: (m['km'] as num).toDouble(),
+    avgEfficiency: (m['avgEfficiency'] as num).toDouble(),
+    status: m['status'] as String,
+    soatExpiry: (m['soatExpiry'] ?? '') as String,
+    reviewExpiry: (m['reviewExpiry'] ?? '') as String,
+  );
 
-  String get displayName => '$brand $model'.trim().isEmpty ? plate : '$brand $model';
+  String get displayName =>
+      '$brand $model'.trim().isEmpty ? plate : '$brand $model';
   bool get isVehicle => type == 'Vehículo';
 }
 
@@ -350,20 +349,20 @@ class Trip {
   });
 
   factory Trip.fromMap(Map<String, dynamic> m) => Trip(
-        id: m['id'] as int,
-        assetId: m['assetId'] as int,
-        assetName: (m['assetName'] ?? '') as String,
-        driverId: m['driverId'] as int,
-        driverName: (m['driverName'] ?? '') as String,
-        destination: (m['destination'] ?? '') as String,
-        startKm: (m['startKm'] as num).toDouble(),
-        endKm: m['endKm'] == null ? null : (m['endKm'] as num).toDouble(),
-        startAt: m['startAt'] as String,
-        endAt: m['endAt'] as String?,
-        status: m['status'] as String,
-        incident: (m['incident'] ?? 'Ninguna') as String,
-        notes: (m['notes'] ?? '') as String,
-      );
+    id: m['id'] as int,
+    assetId: m['assetId'] as int,
+    assetName: (m['assetName'] ?? '') as String,
+    driverId: m['driverId'] as int,
+    driverName: (m['driverName'] ?? '') as String,
+    destination: (m['destination'] ?? '') as String,
+    startKm: (m['startKm'] as num).toDouble(),
+    endKm: m['endKm'] == null ? null : (m['endKm'] as num).toDouble(),
+    startAt: m['startAt'] as String,
+    endAt: m['endAt'] as String?,
+    status: m['status'] as String,
+    incident: (m['incident'] ?? 'Ninguna') as String,
+    notes: (m['notes'] ?? '') as String,
+  );
 
   double get distance => (endKm ?? startKm) - startKm;
 }
@@ -390,15 +389,15 @@ class FuelRecord {
   });
 
   factory FuelRecord.fromMap(Map<String, dynamic> m) => FuelRecord(
-        id: m['id'] as int,
-        assetId: m['assetId'] as int,
-        assetName: (m['assetName'] ?? '') as String,
-        km: (m['km'] as num).toDouble(),
-        gallons: (m['gallons'] as num).toDouble(),
-        amount: (m['amount'] as num).toDouble(),
-        station: (m['station'] ?? '') as String,
-        createdAt: m['createdAt'] as String,
-      );
+    id: m['id'] as int,
+    assetId: m['assetId'] as int,
+    assetName: (m['assetName'] ?? '') as String,
+    km: (m['km'] as num).toDouble(),
+    gallons: (m['gallons'] as num).toDouble(),
+    amount: (m['amount'] as num).toDouble(),
+    station: (m['station'] ?? '') as String,
+    createdAt: m['createdAt'] as String,
+  );
 }
 
 class Attendance {
@@ -421,14 +420,14 @@ class Attendance {
   });
 
   factory Attendance.fromMap(Map<String, dynamic> m) => Attendance(
-        id: m['id'] as int,
-        userId: m['userId'] as int,
-        date: m['date'] as String,
-        checkIn: m['checkIn'] as String?,
-        checkOut: m['checkOut'] as String?,
-        offline: (m['offline'] as int? ?? 0) == 1,
-        synced: (m['synced'] as int? ?? 1) == 1,
-      );
+    id: m['id'] as int,
+    userId: m['userId'] as int,
+    date: m['date'] as String,
+    checkIn: m['checkIn'] as String?,
+    checkOut: m['checkOut'] as String?,
+    offline: (m['offline'] as int? ?? 0) == 1,
+    synced: (m['synced'] as int? ?? 1) == 1,
+  );
 }
 
 class AppNotification {
@@ -451,14 +450,14 @@ class AppNotification {
   });
 
   factory AppNotification.fromMap(Map<String, dynamic> m) => AppNotification(
-        id: m['id'] as int,
-        userId: m['userId'] as int,
-        title: m['title'] as String,
-        body: (m['body'] ?? '') as String,
-        type: (m['type'] ?? 'info') as String,
-        read: (m['read'] as int? ?? 0) == 1,
-        createdAt: m['createdAt'] as String,
-      );
+    id: m['id'] as int,
+    userId: m['userId'] as int,
+    title: m['title'] as String,
+    body: (m['body'] ?? '') as String,
+    type: (m['type'] ?? 'info') as String,
+    read: (m['read'] as int? ?? 0) == 1,
+    createdAt: m['createdAt'] as String,
+  );
 }
 
 class Movement {
@@ -485,14 +484,14 @@ class Movement {
   });
 
   factory Movement.fromMap(Map<String, dynamic> m) => Movement(
-        id: m['id'] as int,
-        productId: m['productId'] as int,
-        type: m['type'] as String,
-        quantity: (m['quantity'] as num).toDouble(),
-        previousStock: (m['previousStock'] as num).toDouble(),
-        newStock: (m['newStock'] as num).toDouble(),
-        document: (m['document'] ?? '') as String,
-        reason: (m['reason'] ?? '') as String,
-        createdAt: m['createdAt'] as String,
-      );
+    id: m['id'] as int,
+    productId: m['productId'] as int,
+    type: m['type'] as String,
+    quantity: (m['quantity'] as num).toDouble(),
+    previousStock: (m['previousStock'] as num).toDouble(),
+    newStock: (m['newStock'] as num).toDouble(),
+    document: (m['document'] ?? '') as String,
+    reason: (m['reason'] ?? '') as String,
+    createdAt: m['createdAt'] as String,
+  );
 }

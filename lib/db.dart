@@ -13,10 +13,15 @@ class AppDatabase {
     final dir = await getDatabasesPath();
     _db = await openDatabase(
       p.join(dir, 'gaaldadi.db'),
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await _createSchema(db);
         await _seed(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.update('users', {'password': '', 'pin': ''});
+        }
       },
     );
     return _db!;
@@ -216,48 +221,370 @@ class AppDatabase {
     String day(DateTime d) => d.toIso8601String().substring(0, 10);
 
     final users = <Map<String, Object?>>[
-      {'username': 'gerente', 'password': 'gerente123', 'pin': '1234', 'name': 'Ariel Alexander Mendoza Legua', 'role': 'Gerente', 'area': 'Gerencia', 'consented': 1},
-      {'username': 'admin', 'password': 'admin123', 'pin': '1111', 'name': 'María Fernanda Quispe Rojas', 'role': 'Administración', 'area': 'Administración', 'consented': 1},
-      {'username': 'almacen', 'password': 'almacen123', 'pin': '2222', 'name': 'Carlos Alberto Huamán Paredes', 'role': 'Almacenero', 'area': 'Almacén', 'consented': 1},
-      {'username': 'operario1', 'password': 'operario123', 'pin': '3333', 'name': 'José Luis Mamani Flores', 'role': 'Operario', 'area': 'Planta', 'consented': 0},
-      {'username': 'operario2', 'password': 'operario123', 'pin': '3333', 'name': 'Rosa Elena Ccahuana Torres', 'role': 'Operario', 'area': 'Planta', 'consented': 1},
-      {'username': 'operario3', 'password': 'operario123', 'pin': '3333', 'name': 'Pedro Pablo Choquehuanca Díaz', 'role': 'Operario', 'area': 'Planta', 'consented': 1},
-      {'username': 'conductor1', 'password': 'conductor123', 'pin': '4444', 'name': 'Juan Diego Ramos Salazar', 'role': 'Conductor', 'area': 'Transporte', 'consented': 1},
-      {'username': 'conductor2', 'password': 'conductor123', 'pin': '4444', 'name': 'Luis Miguel Cárdenas Vega', 'role': 'Conductor', 'area': 'Transporte', 'consented': 1},
-      {'username': 'mecanico', 'password': 'mecanico123', 'pin': '5555', 'name': 'Jorge Antonio Ticona Apaza', 'role': 'Mecánico', 'area': 'Mantenimiento', 'consented': 1},
+      {
+        'username': 'gerente',
+        'password': '',
+        'pin': '',
+        'name': 'Ariel Alexander Mendoza Legua',
+        'role': 'Gerente',
+        'area': 'Gerencia',
+        'consented': 1,
+      },
+      {
+        'username': 'admin',
+        'password': '',
+        'pin': '',
+        'name': 'María Fernanda Quispe Rojas',
+        'role': 'Administración',
+        'area': 'Administración',
+        'consented': 1,
+      },
+      {
+        'username': 'almacen',
+        'password': '',
+        'pin': '',
+        'name': 'Carlos Alberto Huamán Paredes',
+        'role': 'Almacenero',
+        'area': 'Almacén',
+        'consented': 1,
+      },
+      {
+        'username': 'operario1',
+        'password': '',
+        'pin': '',
+        'name': 'José Luis Mamani Flores',
+        'role': 'Operario',
+        'area': 'Planta',
+        'consented': 0,
+      },
+      {
+        'username': 'operario2',
+        'password': '',
+        'pin': '',
+        'name': 'Rosa Elena Ccahuana Torres',
+        'role': 'Operario',
+        'area': 'Planta',
+        'consented': 1,
+      },
+      {
+        'username': 'operario3',
+        'password': '',
+        'pin': '',
+        'name': 'Pedro Pablo Choquehuanca Díaz',
+        'role': 'Operario',
+        'area': 'Planta',
+        'consented': 1,
+      },
+      {
+        'username': 'conductor1',
+        'password': '',
+        'pin': '',
+        'name': 'Juan Diego Ramos Salazar',
+        'role': 'Conductor',
+        'area': 'Transporte',
+        'consented': 1,
+      },
+      {
+        'username': 'conductor2',
+        'password': '',
+        'pin': '',
+        'name': 'Luis Miguel Cárdenas Vega',
+        'role': 'Conductor',
+        'area': 'Transporte',
+        'consented': 1,
+      },
+      {
+        'username': 'mecanico',
+        'password': '',
+        'pin': '',
+        'name': 'Jorge Antonio Ticona Apaza',
+        'role': 'Mecánico',
+        'area': 'Mantenimiento',
+        'consented': 1,
+      },
     ];
     for (final u in users) {
       await db.insert('users', u);
     }
 
     final products = <List<Object?>>[
-      ['EPP-001', 'Guantes de nitrilo talla M', 'EPP', 'par', 20, 10, 100, 'A-01', 3.50],
-      ['EPP-002', 'Casco de seguridad blanco', 'EPP', 'unidad', 15, 5, 40, 'A-02', 25.00],
-      ['EPP-003', 'Lentes de seguridad transparentes', 'EPP', 'unidad', 8, 10, 50, 'A-03', 12.00],
-      ['EPP-004', 'Botas de seguridad punta de acero', 'EPP', 'par', 12, 6, 30, 'A-04', 85.00],
+      [
+        'EPP-001',
+        'Guantes de nitrilo talla M',
+        'EPP',
+        'par',
+        20,
+        10,
+        100,
+        'A-01',
+        3.50,
+      ],
+      [
+        'EPP-002',
+        'Casco de seguridad blanco',
+        'EPP',
+        'unidad',
+        15,
+        5,
+        40,
+        'A-02',
+        25.00,
+      ],
+      [
+        'EPP-003',
+        'Lentes de seguridad transparentes',
+        'EPP',
+        'unidad',
+        8,
+        10,
+        50,
+        'A-03',
+        12.00,
+      ],
+      [
+        'EPP-004',
+        'Botas de seguridad punta de acero',
+        'EPP',
+        'par',
+        12,
+        6,
+        30,
+        'A-04',
+        85.00,
+      ],
       ['EPP-005', 'Mascarilla N95', 'EPP', 'unidad', 40, 20, 200, 'A-05', 4.50],
-      ['EPP-006', 'Chaleco reflectivo', 'EPP', 'unidad', 10, 5, 30, 'A-06', 18.00],
-      ['INS-001', 'Aceite hidráulico 20L', 'Insumos', 'balde', 6, 3, 15, 'B-01', 180.00],
-      ['INS-002', 'Grasa industrial 1kg', 'Insumos', 'kg', 12, 5, 30, 'B-02', 22.00],
-      ['INS-003', 'Trapo industrial', 'Insumos', 'kg', 25, 10, 50, 'B-03', 6.00],
-      ['INS-004', 'Cinta aislante', 'Insumos', 'rollo', 30, 10, 60, 'B-04', 4.00],
-      ['INS-005', 'Agua destilada 5L', 'Insumos', 'bidón', 10, 5, 20, 'B-05', 12.00],
-      ['INS-006', 'Detergente industrial', 'Insumos', 'kg', 18, 8, 40, 'B-06', 9.00],
-      ['REP-001', 'Filtro de aceite', 'Repuestos', 'unidad', 14, 5, 30, 'C-01', 35.00],
-      ['REP-002', 'Filtro de aire', 'Repuestos', 'unidad', 9, 5, 25, 'C-02', 45.00],
+      [
+        'EPP-006',
+        'Chaleco reflectivo',
+        'EPP',
+        'unidad',
+        10,
+        5,
+        30,
+        'A-06',
+        18.00,
+      ],
+      [
+        'INS-001',
+        'Aceite hidráulico 20L',
+        'Insumos',
+        'balde',
+        6,
+        3,
+        15,
+        'B-01',
+        180.00,
+      ],
+      [
+        'INS-002',
+        'Grasa industrial 1kg',
+        'Insumos',
+        'kg',
+        12,
+        5,
+        30,
+        'B-02',
+        22.00,
+      ],
+      [
+        'INS-003',
+        'Trapo industrial',
+        'Insumos',
+        'kg',
+        25,
+        10,
+        50,
+        'B-03',
+        6.00,
+      ],
+      [
+        'INS-004',
+        'Cinta aislante',
+        'Insumos',
+        'rollo',
+        30,
+        10,
+        60,
+        'B-04',
+        4.00,
+      ],
+      [
+        'INS-005',
+        'Agua destilada 5L',
+        'Insumos',
+        'bidón',
+        10,
+        5,
+        20,
+        'B-05',
+        12.00,
+      ],
+      [
+        'INS-006',
+        'Detergente industrial',
+        'Insumos',
+        'kg',
+        18,
+        8,
+        40,
+        'B-06',
+        9.00,
+      ],
+      [
+        'REP-001',
+        'Filtro de aceite',
+        'Repuestos',
+        'unidad',
+        14,
+        5,
+        30,
+        'C-01',
+        35.00,
+      ],
+      [
+        'REP-002',
+        'Filtro de aire',
+        'Repuestos',
+        'unidad',
+        9,
+        5,
+        25,
+        'C-02',
+        45.00,
+      ],
       ['REP-003', 'Bujía', 'Repuestos', 'unidad', 20, 8, 40, 'C-03', 18.00],
-      ['REP-004', 'Faja de distribución', 'Repuestos', 'unidad', 4, 2, 10, 'C-04', 120.00],
-      ['REP-005', 'Pastillas de freno', 'Repuestos', 'juego', 7, 4, 20, 'C-05', 95.00],
-      ['REP-006', 'Batería 12V', 'Repuestos', 'unidad', 3, 2, 8, 'C-06', 320.00],
-      ['COM-001', 'Diésel', 'Combustibles', 'galón', 150, 50, 500, 'D-01', 16.50],
-      ['COM-002', 'Gasolina 90', 'Combustibles', 'galón', 80, 30, 300, 'D-02', 18.00],
-      ['COM-003', 'Aceite 2T', 'Combustibles', 'litro', 12, 5, 30, 'D-03', 28.00],
-      ['UTI-001', 'Lapicero azul', 'Útiles', 'unidad', 50, 20, 100, 'E-01', 1.50],
-      ['UTI-002', 'Papel bond A4', 'Útiles', 'paquete', 20, 10, 50, 'E-02', 12.00],
-      ['UTI-003', 'Cuaderno cuadriculado', 'Útiles', 'unidad', 15, 5, 30, 'E-03', 6.00],
-      ['UTI-004', 'Folder manila', 'Útiles', 'unidad', 40, 15, 80, 'E-04', 1.00],
-      ['UTI-005', 'Cinta correctora', 'Útiles', 'unidad', 10, 5, 20, 'E-05', 4.00],
-      ['UTI-006', 'Marcador permanente', 'Útiles', 'unidad', 18, 8, 40, 'E-06', 3.50],
+      [
+        'REP-004',
+        'Faja de distribución',
+        'Repuestos',
+        'unidad',
+        4,
+        2,
+        10,
+        'C-04',
+        120.00,
+      ],
+      [
+        'REP-005',
+        'Pastillas de freno',
+        'Repuestos',
+        'juego',
+        7,
+        4,
+        20,
+        'C-05',
+        95.00,
+      ],
+      [
+        'REP-006',
+        'Batería 12V',
+        'Repuestos',
+        'unidad',
+        3,
+        2,
+        8,
+        'C-06',
+        320.00,
+      ],
+      [
+        'COM-001',
+        'Diésel',
+        'Combustibles',
+        'galón',
+        150,
+        50,
+        500,
+        'D-01',
+        16.50,
+      ],
+      [
+        'COM-002',
+        'Gasolina 90',
+        'Combustibles',
+        'galón',
+        80,
+        30,
+        300,
+        'D-02',
+        18.00,
+      ],
+      [
+        'COM-003',
+        'Aceite 2T',
+        'Combustibles',
+        'litro',
+        12,
+        5,
+        30,
+        'D-03',
+        28.00,
+      ],
+      [
+        'UTI-001',
+        'Lapicero azul',
+        'Útiles',
+        'unidad',
+        50,
+        20,
+        100,
+        'E-01',
+        1.50,
+      ],
+      [
+        'UTI-002',
+        'Papel bond A4',
+        'Útiles',
+        'paquete',
+        20,
+        10,
+        50,
+        'E-02',
+        12.00,
+      ],
+      [
+        'UTI-003',
+        'Cuaderno cuadriculado',
+        'Útiles',
+        'unidad',
+        15,
+        5,
+        30,
+        'E-03',
+        6.00,
+      ],
+      [
+        'UTI-004',
+        'Folder manila',
+        'Útiles',
+        'unidad',
+        40,
+        15,
+        80,
+        'E-04',
+        1.00,
+      ],
+      [
+        'UTI-005',
+        'Cinta correctora',
+        'Útiles',
+        'unidad',
+        10,
+        5,
+        20,
+        'E-05',
+        4.00,
+      ],
+      [
+        'UTI-006',
+        'Marcador permanente',
+        'Útiles',
+        'unidad',
+        18,
+        8,
+        40,
+        'E-06',
+        3.50,
+      ],
       ['UTI-007', 'Engrapadora', 'Útiles', 'unidad', 5, 2, 10, 'E-07', 18.00],
       ['UTI-008', 'Clips', 'Útiles', 'caja', 25, 10, 50, 'E-08', 2.50],
       ['UTI-009', 'Calculadora', 'Útiles', 'unidad', 6, 2, 12, 'E-09', 35.00],
@@ -284,16 +611,86 @@ class AppDatabase {
       ['Distribuidora Comercial Arequipa S.A.C.', '20445678901', '984 321 098'],
     ];
     for (final s in suppliers) {
-      await db.insert('suppliers', {'name': s[0], 'ruc': s[1], 'contact': s[2]});
+      await db.insert('suppliers', {
+        'name': s[0],
+        'ruc': s[1],
+        'contact': s[2],
+      });
     }
 
     final assets = <List<Object?>>[
-      ['Vehículo', 'ABC-123', 'Volvo', 'FH 460', 2020, 125610, 30.0, 'Disponible', '2027-03-15', '2027-01-20'],
-      ['Vehículo', 'DEF-456', 'Mercedes-Benz', 'Actros 2651', 2019, 210880, 28.0, 'Disponible', '2027-05-10', '2027-02-18'],
-      ['Vehículo', 'GHI-789', 'Toyota', 'Hilux', 2022, 65400, 35.0, 'Disponible', '2027-08-22', '2027-04-12'],
-      ['Equipo', 'EXC-01', 'Komatsu', 'PC200', 2018, 8900, 0, 'Disponible', '2027-01-30', '2026-12-15'],
-      ['Equipo', 'GEN-01', 'Cummins', '150 kVA', 2021, 1200, 0, 'En mantenimiento', '2027-06-11', '2027-03-09'],
-      ['Equipo', 'BOM-01', 'Grundfos', 'Bomba de agua', 2020, 0, 0, 'Disponible', '2027-09-01', '2027-05-20'],
+      [
+        'Vehículo',
+        'ABC-123',
+        'Volvo',
+        'FH 460',
+        2020,
+        125610,
+        30.0,
+        'Disponible',
+        '2027-03-15',
+        '2027-01-20',
+      ],
+      [
+        'Vehículo',
+        'DEF-456',
+        'Mercedes-Benz',
+        'Actros 2651',
+        2019,
+        210880,
+        28.0,
+        'Disponible',
+        '2027-05-10',
+        '2027-02-18',
+      ],
+      [
+        'Vehículo',
+        'GHI-789',
+        'Toyota',
+        'Hilux',
+        2022,
+        65400,
+        35.0,
+        'Disponible',
+        '2027-08-22',
+        '2027-04-12',
+      ],
+      [
+        'Equipo',
+        'EXC-01',
+        'Komatsu',
+        'PC200',
+        2018,
+        8900,
+        0,
+        'Disponible',
+        '2027-01-30',
+        '2026-12-15',
+      ],
+      [
+        'Equipo',
+        'GEN-01',
+        'Cummins',
+        '150 kVA',
+        2021,
+        1200,
+        0,
+        'En mantenimiento',
+        '2027-06-11',
+        '2027-03-09',
+      ],
+      [
+        'Equipo',
+        'BOM-01',
+        'Grundfos',
+        'Bomba de agua',
+        2020,
+        0,
+        0,
+        'Disponible',
+        '2027-09-01',
+        '2027-05-20',
+      ],
     ];
     for (final a in assets) {
       await db.insert('assets', {
@@ -315,15 +712,24 @@ class AppDatabase {
     await db.insert('counters', {'name': 'trips', 'value': 2});
 
     // Asistencia de los días hábiles del mes (≈90% de asistencia).
-    for (var d = DateTime(today.year, today.month, 1); d.isBefore(today); d = d.add(const Duration(days: 1))) {
-      if (d.weekday == DateTime.saturday || d.weekday == DateTime.sunday) continue;
+    for (
+      var d = DateTime(today.year, today.month, 1);
+      d.isBefore(today);
+      d = d.add(const Duration(days: 1))
+    ) {
+      if (d.weekday == DateTime.saturday || d.weekday == DateTime.sunday)
+        continue;
       for (var userId = 2; userId <= 9; userId++) {
         if ((d.day + userId) % 11 == 0) continue; // ausencia simulada
         await db.insert('attendance', {
           'userId': userId,
           'date': day(d),
-          'checkIn': iso(DateTime(d.year, d.month, d.day, 7, 50 + (userId % 9))),
-          'checkOut': iso(DateTime(d.year, d.month, d.day, 17, 30 + (userId % 12))),
+          'checkIn': iso(
+            DateTime(d.year, d.month, d.day, 7, 50 + (userId % 9)),
+          ),
+          'checkOut': iso(
+            DateTime(d.year, d.month, d.day, 17, 30 + (userId % 12)),
+          ),
           'offline': 0,
           'synced': 1,
         });
@@ -354,10 +760,16 @@ class AppDatabase {
       'priority': 'Normal',
       'status': 'Entregado',
       'reason': 'Reposición de EPP para turno mañana',
-      'createdAt': iso(today.subtract(const Duration(days: 2)).add(const Duration(hours: 8))),
+      'createdAt': iso(
+        today.subtract(const Duration(days: 2)).add(const Duration(hours: 8)),
+      ),
       'approvedBy': 1,
-      'approvedAt': iso(today.subtract(const Duration(days: 2)).add(const Duration(hours: 9))),
-      'deliveredAt': iso(today.subtract(const Duration(days: 2)).add(const Duration(hours: 11))),
+      'approvedAt': iso(
+        today.subtract(const Duration(days: 2)).add(const Duration(hours: 9)),
+      ),
+      'deliveredAt': iso(
+        today.subtract(const Duration(days: 2)).add(const Duration(hours: 11)),
+      ),
     });
     await db.insert('request_items', {
       'requestId': r1,
@@ -375,7 +787,9 @@ class AppDatabase {
       'newStock': 16,
       'document': 'REQ-0001',
       'reason': 'Entrega de requerimiento',
-      'createdAt': iso(today.subtract(const Duration(days: 2)).add(const Duration(hours: 11))),
+      'createdAt': iso(
+        today.subtract(const Duration(days: 2)).add(const Duration(hours: 11)),
+      ),
     });
 
     final r2 = await db.insert('requests', {
@@ -429,8 +843,20 @@ class AppDatabase {
       'total': 73.16,
       'createdAt': iso(today.add(const Duration(hours: 9))),
     });
-    await db.insert('purchase_items', {'purchaseId': p1, 'productId': 2, 'quantity': 2, 'price': 25.00, 'receivedQty': 0});
-    await db.insert('purchase_items', {'purchaseId': p1, 'productId': 3, 'quantity': 1, 'price': 12.00, 'receivedQty': 0});
+    await db.insert('purchase_items', {
+      'purchaseId': p1,
+      'productId': 2,
+      'quantity': 2,
+      'price': 25.00,
+      'receivedQty': 0,
+    });
+    await db.insert('purchase_items', {
+      'purchaseId': p1,
+      'productId': 3,
+      'quantity': 1,
+      'price': 12.00,
+      'receivedQty': 0,
+    });
 
     final p2 = await db.insert('purchases', {
       'number': 'COM-00002',
@@ -444,11 +870,21 @@ class AppDatabase {
       'subtotal': 360.00,
       'igv': 64.80,
       'total': 424.80,
-      'createdAt': iso(today.subtract(const Duration(days: 1)).add(const Duration(hours: 10))),
+      'createdAt': iso(
+        today.subtract(const Duration(days: 1)).add(const Duration(hours: 10)),
+      ),
       'approvedBy': 1,
-      'approvedAt': iso(today.subtract(const Duration(days: 1)).add(const Duration(hours: 11))),
+      'approvedAt': iso(
+        today.subtract(const Duration(days: 1)).add(const Duration(hours: 11)),
+      ),
     });
-    await db.insert('purchase_items', {'purchaseId': p2, 'productId': 7, 'quantity': 2, 'price': 180.00, 'receivedQty': 0});
+    await db.insert('purchase_items', {
+      'purchaseId': p2,
+      'productId': 7,
+      'quantity': 2,
+      'price': 180.00,
+      'receivedQty': 0,
+    });
 
     // Viaje y combustible de ejemplo (E6).
     await db.insert('trips', {
@@ -457,8 +893,16 @@ class AppDatabase {
       'destination': 'Planta Chancado - Mina',
       'startKm': 125430,
       'endKm': 125610,
-      'startAt': iso(today.subtract(const Duration(days: 1)).add(const Duration(hours: 7, minutes: 30))),
-      'endAt': iso(today.subtract(const Duration(days: 1)).add(const Duration(hours: 16, minutes: 15))),
+      'startAt': iso(
+        today
+            .subtract(const Duration(days: 1))
+            .add(const Duration(hours: 7, minutes: 30)),
+      ),
+      'endAt': iso(
+        today
+            .subtract(const Duration(days: 1))
+            .add(const Duration(hours: 16, minutes: 15)),
+      ),
       'status': 'Finalizado',
       'incident': 'Ninguna',
       'notes': 'Viaje de prueba',
@@ -469,12 +913,18 @@ class AppDatabase {
       'gallons': 6,
       'amount': 99.00,
       'station': 'Grifo San Martín',
-      'createdAt': iso(today.subtract(const Duration(days: 1)).add(const Duration(hours: 17))),
+      'createdAt': iso(
+        today.subtract(const Duration(days: 1)).add(const Duration(hours: 17)),
+      ),
     });
 
     // Conteo físico de ejemplo (exactitud 90%).
     for (int i = 1; i <= 10; i++) {
-      final prod = (await db.query('products', where: 'id = ?', whereArgs: [i])).first;
+      final prod = (await db.query(
+        'products',
+        where: 'id = ?',
+        whereArgs: [i],
+      )).first;
       final systemStock = (prod['stock'] as num).toDouble();
       final counted = i == 3 ? systemStock - 2 : systemStock;
       await db.insert('counts', {
@@ -488,21 +938,91 @@ class AppDatabase {
 
     // Notificaciones iniciales.
     final notifications = <Map<String, Object?>>[
-      {'userId': 1, 'title': 'Compra pendiente de aprobación', 'body': 'COM-00001 · Seguridad Laboral Andina · S/ 73.16', 'type': 'compra', 'read': 0, 'createdAt': iso(today.add(const Duration(hours: 9, minutes: 5)))},
-      {'userId': 1, 'title': 'Requerimiento urgente', 'body': 'REQ-0002 · Rosa Elena Ccahuana · Aceite hidráulico', 'type': 'requerimiento', 'read': 0, 'createdAt': iso(today.add(const Duration(hours: 7, minutes: 42)))},
-      {'userId': 1, 'title': 'Desviación de consumo', 'body': 'Camión Mercedes Actros · rendimiento 20% por debajo del promedio', 'type': 'consumo', 'read': 0, 'createdAt': iso(today.subtract(const Duration(days: 1)).add(const Duration(hours: 18)))},
-      {'userId': 1, 'title': 'Stock bajo', 'body': 'Lentes de seguridad: 8 unidades (mínimo 10)', 'type': 'stock', 'read': 0, 'createdAt': iso(today.add(const Duration(hours: 8)))},
-      {'userId': 4, 'title': 'Requerimiento entregado', 'body': 'REQ-0001 · 4 guantes de nitrilo entregados', 'type': 'requerimiento', 'read': 0, 'createdAt': iso(today.subtract(const Duration(days: 2)).add(const Duration(hours: 11)))},
-      {'userId': 3, 'title': 'Nuevo requerimiento autorizado', 'body': 'REQ-0003 · Filtro de aceite x2', 'type': 'requerimiento', 'read': 0, 'createdAt': iso(today.add(const Duration(hours: 8, minutes: 31)))},
-      {'userId': 3, 'title': 'Stock bajo', 'body': 'Lentes de seguridad: 8 unidades (mínimo 10)', 'type': 'stock', 'read': 0, 'createdAt': iso(today.add(const Duration(hours: 8)))},
-      {'userId': 7, 'title': 'Vehículo disponible', 'body': 'ABC-123 · Volvo FH 460 listo para salida', 'type': 'activo', 'read': 1, 'createdAt': iso(today.add(const Duration(hours: 6)))},
+      {
+        'userId': 1,
+        'title': 'Compra pendiente de aprobación',
+        'body': 'COM-00001 · Seguridad Laboral Andina · S/ 73.16',
+        'type': 'compra',
+        'read': 0,
+        'createdAt': iso(today.add(const Duration(hours: 9, minutes: 5))),
+      },
+      {
+        'userId': 1,
+        'title': 'Requerimiento urgente',
+        'body': 'REQ-0002 · Rosa Elena Ccahuana · Aceite hidráulico',
+        'type': 'requerimiento',
+        'read': 0,
+        'createdAt': iso(today.add(const Duration(hours: 7, minutes: 42))),
+      },
+      {
+        'userId': 1,
+        'title': 'Desviación de consumo',
+        'body':
+            'Camión Mercedes Actros · rendimiento 20% por debajo del promedio',
+        'type': 'consumo',
+        'read': 0,
+        'createdAt': iso(
+          today
+              .subtract(const Duration(days: 1))
+              .add(const Duration(hours: 18)),
+        ),
+      },
+      {
+        'userId': 1,
+        'title': 'Stock bajo',
+        'body': 'Lentes de seguridad: 8 unidades (mínimo 10)',
+        'type': 'stock',
+        'read': 0,
+        'createdAt': iso(today.add(const Duration(hours: 8))),
+      },
+      {
+        'userId': 4,
+        'title': 'Requerimiento entregado',
+        'body': 'REQ-0001 · 4 guantes de nitrilo entregados',
+        'type': 'requerimiento',
+        'read': 0,
+        'createdAt': iso(
+          today
+              .subtract(const Duration(days: 2))
+              .add(const Duration(hours: 11)),
+        ),
+      },
+      {
+        'userId': 3,
+        'title': 'Nuevo requerimiento autorizado',
+        'body': 'REQ-0003 · Filtro de aceite x2',
+        'type': 'requerimiento',
+        'read': 0,
+        'createdAt': iso(today.add(const Duration(hours: 8, minutes: 31))),
+      },
+      {
+        'userId': 3,
+        'title': 'Stock bajo',
+        'body': 'Lentes de seguridad: 8 unidades (mínimo 10)',
+        'type': 'stock',
+        'read': 0,
+        'createdAt': iso(today.add(const Duration(hours: 8))),
+      },
+      {
+        'userId': 7,
+        'title': 'Vehículo disponible',
+        'body': 'ABC-123 · Volvo FH 460 listo para salida',
+        'type': 'activo',
+        'read': 1,
+        'createdAt': iso(today.add(const Duration(hours: 6))),
+      },
     ];
     for (final n in notifications) {
       await db.insert('notifications', n);
     }
   }
 
-  Future<void> _notify(int userId, String title, String body, String type) async {
+  Future<void> _notify(
+    int userId,
+    String title,
+    String body,
+    String type,
+  ) async {
     final db = await database;
     await db.insert('notifications', {
       'userId': userId,
@@ -514,7 +1034,12 @@ class AppDatabase {
     });
   }
 
-  Future<void> _notifyRole(String role, String title, String body, String type) async {
+  Future<void> _notifyRole(
+    String role,
+    String title,
+    String body,
+    String type,
+  ) async {
     final db = await database;
     final users = await db.query('users', where: 'role = ?', whereArgs: [role]);
     for (final u in users) {
@@ -523,30 +1048,37 @@ class AppDatabase {
   }
 
   Future<int> _nextCounter(DatabaseExecutor db, String name) async {
-    final rows = await db.query('counters', where: 'name = ?', whereArgs: [name]);
+    final rows = await db.query(
+      'counters',
+      where: 'name = ?',
+      whereArgs: [name],
+    );
     final value = rows.isEmpty ? 1 : (rows.first['value'] as int) + 1;
     if (rows.isEmpty) {
       await db.insert('counters', {'name': name, 'value': value});
     } else {
-      await db.update('counters', {'value': value}, where: 'name = ?', whereArgs: [name]);
+      await db.update(
+        'counters',
+        {'value': value},
+        where: 'name = ?',
+        whereArgs: [name],
+      );
     }
     return value;
   }
 
-  Future<User?> login(String username, String password) async {
+  Future<void> cacheCloudUser(User user) async {
     final db = await database;
-    final rows = await db.query(
-      'users',
-      where: 'lower(username) = ? AND password = ?',
-      whereArgs: [username.trim().toLowerCase(), password],
-    );
-    return rows.isEmpty ? null : User.fromMap(rows.first);
-  }
-
-  Future<User?> loginPin(int userId, String pin) async {
-    final db = await database;
-    final rows = await db.query('users', where: 'id = ? AND pin = ?', whereArgs: [userId, pin]);
-    return rows.isEmpty ? null : User.fromMap(rows.first);
+    await db.insert('users', {
+      'id': user.id,
+      'username': user.username,
+      'password': '',
+      'pin': '',
+      'name': user.name,
+      'role': user.role,
+      'area': user.area,
+      'consented': user.consented ? 1 : 0,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<List<User>> users() async {
@@ -557,7 +1089,12 @@ class AppDatabase {
 
   Future<void> setConsent(int userId) async {
     final db = await database;
-    await db.update('users', {'consented': 1}, where: 'id = ?', whereArgs: [userId]);
+    await db.update(
+      'users',
+      {'consented': 1},
+      where: 'id = ?',
+      whereArgs: [userId],
+    );
   }
 
   Future<List<Product>> products() async {
@@ -574,13 +1111,20 @@ class AppDatabase {
 
   Future<List<Movement>> movements(int productId) async {
     final db = await database;
-    final rows = await db.query('movements', where: 'productId = ?', whereArgs: [productId], orderBy: 'createdAt DESC');
+    final rows = await db.query(
+      'movements',
+      where: 'productId = ?',
+      whereArgs: [productId],
+      orderBy: 'createdAt DESC',
+    );
     return rows.map(Movement.fromMap).toList();
   }
 
   Future<List<Requerimiento>> requests(User user) async {
     final db = await database;
-    final where = (user.isManager || user.isWarehouse || user.isAdmin) ? '' : 'WHERE r.requesterId = ${user.id}';
+    final where = (user.isManager || user.isWarehouse || user.isAdmin)
+        ? ''
+        : 'WHERE r.requesterId = ${user.id}';
     final rows = await db.rawQuery('''
       SELECT r.*, u.name AS requesterName,
         (SELECT COUNT(*) FROM request_items ri WHERE ri.requestId = r.id) AS itemCount
@@ -593,11 +1137,14 @@ class AppDatabase {
 
   Future<List<RequestItem>> requestItems(int requestId) async {
     final db = await database;
-    final rows = await db.rawQuery('''
+    final rows = await db.rawQuery(
+      '''
       SELECT ri.*, p.name AS productName, p.unit AS unit
       FROM request_items ri JOIN products p ON p.id = ri.productId
       WHERE ri.requestId = ?
-    ''', [requestId]);
+    ''',
+      [requestId],
+    );
     return rows.map(RequestItem.fromMap).toList();
   }
 
@@ -645,39 +1192,89 @@ class AppDatabase {
     });
   }
 
-  Future<void> approveRequest(int requestId, User manager, {bool reject = false, String reason = ''}) async {
+  Future<void> approveRequest(
+    int requestId,
+    User manager, {
+    bool reject = false,
+    String reason = '',
+  }) async {
     final db = await database;
-    final req = (await db.query('requests', where: 'id = ?', whereArgs: [requestId])).first;
+    final req = (await db.query(
+      'requests',
+      where: 'id = ?',
+      whereArgs: [requestId],
+    )).first;
     final number = req['number'] as String;
     if (reject) {
-      await db.update('requests', {
-        'status': 'Rechazado',
-        'rejectionReason': reason,
-        'approvedBy': manager.id,
-        'approvedAt': DateTime.now().toIso8601String(),
-      }, where: 'id = ?', whereArgs: [requestId]);
-      await _notify(req['requesterId'] as int, 'Requerimiento rechazado', '$number · Motivo: $reason', 'requerimiento');
+      await db.update(
+        'requests',
+        {
+          'status': 'Rechazado',
+          'rejectionReason': reason,
+          'approvedBy': manager.id,
+          'approvedAt': DateTime.now().toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: [requestId],
+      );
+      await _notify(
+        req['requesterId'] as int,
+        'Requerimiento rechazado',
+        '$number · Motivo: $reason',
+        'requerimiento',
+      );
       return;
     }
-    await db.update('requests', {
-      'status': 'Autorizado',
-      'approvedBy': manager.id,
-      'approvedAt': DateTime.now().toIso8601String(),
-    }, where: 'id = ?', whereArgs: [requestId]);
-    await db.rawUpdate('UPDATE request_items SET approvedQty = requestedQty WHERE requestId = ?', [requestId]);
-    await _notify(req['requesterId'] as int, 'Requerimiento autorizado', '$number · Tu pedido fue autorizado', 'requerimiento');
-    await _notifyRole('Almacenero', 'Nuevo requerimiento por atender', '$number · ${req['area']}', 'requerimiento');
+    await db.update(
+      'requests',
+      {
+        'status': 'Autorizado',
+        'approvedBy': manager.id,
+        'approvedAt': DateTime.now().toIso8601String(),
+      },
+      where: 'id = ?',
+      whereArgs: [requestId],
+    );
+    await db.rawUpdate(
+      'UPDATE request_items SET approvedQty = requestedQty WHERE requestId = ?',
+      [requestId],
+    );
+    await _notify(
+      req['requesterId'] as int,
+      'Requerimiento autorizado',
+      '$number · Tu pedido fue autorizado',
+      'requerimiento',
+    );
+    await _notifyRole(
+      'Almacenero',
+      'Nuevo requerimiento por atender',
+      '$number · ${req['area']}',
+      'requerimiento',
+    );
   }
 
   Future<void> updateRequestStatus(int requestId, String status) async {
     final db = await database;
-    await db.update('requests', {'status': status}, where: 'id = ?', whereArgs: [requestId]);
+    await db.update(
+      'requests',
+      {'status': status},
+      where: 'id = ?',
+      whereArgs: [requestId],
+    );
   }
 
-  Future<Map<String, dynamic>> deliverRequest(int requestId, User warehouse, List<Map<String, dynamic>> delivered) async {
+  Future<Map<String, dynamic>> deliverRequest(
+    int requestId,
+    User warehouse,
+    List<Map<String, dynamic>> delivered,
+  ) async {
     final db = await database;
     return db.transaction((txn) async {
-      final req = (await txn.query('requests', where: 'id = ?', whereArgs: [requestId])).first;
+      final req = (await txn.query(
+        'requests',
+        where: 'id = ?',
+        whereArgs: [requestId],
+      )).first;
       final number = req['number'] as String;
       bool complete = true;
       bool anyPartial = false;
@@ -686,7 +1283,11 @@ class AppDatabase {
         final productId = d['productId'] as int;
         final approved = (d['approvedQty'] as num).toDouble();
         final wanted = (d['qty'] as num).toDouble();
-        final prod = (await txn.query('products', where: 'id = ?', whereArgs: [productId])).first;
+        final prod = (await txn.query(
+          'products',
+          where: 'id = ?',
+          whereArgs: [productId],
+        )).first;
         final stock = (prod['stock'] as num).toDouble();
         final qty = wanted > stock ? stock : wanted;
         if (qty < approved) {
@@ -695,7 +1296,12 @@ class AppDatabase {
         }
         if (qty > 0) {
           final newStock = stock - qty;
-          await txn.update('products', {'stock': newStock}, where: 'id = ?', whereArgs: [productId]);
+          await txn.update(
+            'products',
+            {'stock': newStock},
+            where: 'id = ?',
+            whereArgs: [productId],
+          );
           await txn.insert('movements', {
             'productId': productId,
             'type': 'Salida',
@@ -706,18 +1312,32 @@ class AppDatabase {
             'reason': 'Entrega de requerimiento',
             'createdAt': DateTime.now().toIso8601String(),
           });
-          await txn.update('request_items', {'deliveredQty': qty}, where: 'id = ?', whereArgs: [itemId]);
+          await txn.update(
+            'request_items',
+            {'deliveredQty': qty},
+            where: 'id = ?',
+            whereArgs: [itemId],
+          );
         }
       }
-      final status = complete ? 'Entregado' : (anyPartial ? 'En preparación' : 'Autorizado');
-      await txn.update('requests', {
-        'status': status,
-        if (complete) 'deliveredAt': DateTime.now().toIso8601String(),
-      }, where: 'id = ?', whereArgs: [requestId]);
+      final status = complete
+          ? 'Entregado'
+          : (anyPartial ? 'En preparación' : 'Autorizado');
+      await txn.update(
+        'requests',
+        {
+          'status': status,
+          if (complete) 'deliveredAt': DateTime.now().toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: [requestId],
+      );
       await txn.insert('notifications', {
         'userId': req['requesterId'],
         'title': complete ? 'Requerimiento entregado' : 'Entrega parcial',
-        'body': complete ? '$number · Revisa el detalle' : '$number · Se entregó lo disponible',
+        'body': complete
+            ? '$number · Revisa el detalle'
+            : '$number · Se entregó lo disponible',
         'type': 'requerimiento',
         'read': 0,
         'createdAt': DateTime.now().toIso8601String(),
@@ -744,11 +1364,14 @@ class AppDatabase {
 
   Future<List<PurchaseItem>> purchaseItems(int purchaseId) async {
     final db = await database;
-    final rows = await db.rawQuery('''
+    final rows = await db.rawQuery(
+      '''
       SELECT pi.*, p.name AS productName, p.unit AS unit
       FROM purchase_items pi JOIN products p ON p.id = pi.productId
       WHERE pi.purchaseId = ?
-    ''', [purchaseId]);
+    ''',
+      [purchaseId],
+    );
     return rows.map(PurchaseItem.fromMap).toList();
   }
 
@@ -767,7 +1390,8 @@ class AppDatabase {
       final number = 'COM-${n.toString().padLeft(5, '0')}';
       double subtotal = 0;
       for (final item in items) {
-        subtotal += (item['qty'] as num).toDouble() * (item['price'] as num).toDouble();
+        subtotal +=
+            (item['qty'] as num).toDouble() * (item['price'] as num).toDouble();
       }
       final igv = double.parse((subtotal * 0.18).toStringAsFixed(2));
       final total = double.parse((subtotal + igv).toStringAsFixed(2));
@@ -811,43 +1435,94 @@ class AppDatabase {
     });
   }
 
-  Future<void> approvePurchase(int purchaseId, User manager, {bool reject = false, String reason = ''}) async {
+  Future<void> approvePurchase(
+    int purchaseId,
+    User manager, {
+    bool reject = false,
+    String reason = '',
+  }) async {
     final db = await database;
-    final p = (await db.query('purchases', where: 'id = ?', whereArgs: [purchaseId])).first;
+    final p = (await db.query(
+      'purchases',
+      where: 'id = ?',
+      whereArgs: [purchaseId],
+    )).first;
     final number = p['number'] as String;
     if (reject) {
-      await db.update('purchases', {
-        'status': 'Rechazado',
-        'rejectionReason': reason,
-        'approvedBy': manager.id,
-        'approvedAt': DateTime.now().toIso8601String(),
-      }, where: 'id = ?', whereArgs: [purchaseId]);
-      await _notifyRole('Administración', 'Compra rechazada', '$number · Motivo: $reason', 'compra');
+      await db.update(
+        'purchases',
+        {
+          'status': 'Rechazado',
+          'rejectionReason': reason,
+          'approvedBy': manager.id,
+          'approvedAt': DateTime.now().toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: [purchaseId],
+      );
+      await _notifyRole(
+        'Administración',
+        'Compra rechazada',
+        '$number · Motivo: $reason',
+        'compra',
+      );
       return;
     }
-    await db.update('purchases', {
-      'status': 'Aprobado',
-      'approvedBy': manager.id,
-      'approvedAt': DateTime.now().toIso8601String(),
-    }, where: 'id = ?', whereArgs: [purchaseId]);
-    await _notifyRole('Administración', 'Compra aprobada', '$number · Lista para recepción', 'compra');
-    await _notifyRole('Almacenero', 'Compra por recibir', '$number · Revisa la guía y cantidades', 'compra');
+    await db.update(
+      'purchases',
+      {
+        'status': 'Aprobado',
+        'approvedBy': manager.id,
+        'approvedAt': DateTime.now().toIso8601String(),
+      },
+      where: 'id = ?',
+      whereArgs: [purchaseId],
+    );
+    await _notifyRole(
+      'Administración',
+      'Compra aprobada',
+      '$number · Lista para recepción',
+      'compra',
+    );
+    await _notifyRole(
+      'Almacenero',
+      'Compra por recibir',
+      '$number · Revisa la guía y cantidades',
+      'compra',
+    );
   }
 
-  Future<void> receivePurchase(int purchaseId, User warehouse, List<Map<String, dynamic>> received) async {
+  Future<void> receivePurchase(
+    int purchaseId,
+    User warehouse,
+    List<Map<String, dynamic>> received,
+  ) async {
     final db = await database;
     await db.transaction((txn) async {
-      final p = (await txn.query('purchases', where: 'id = ?', whereArgs: [purchaseId])).first;
+      final p = (await txn.query(
+        'purchases',
+        where: 'id = ?',
+        whereArgs: [purchaseId],
+      )).first;
       final number = p['number'] as String;
       for (final r in received) {
         final itemId = r['itemId'] as int;
         final productId = r['productId'] as int;
         final qty = (r['qty'] as num).toDouble();
         if (qty <= 0) continue;
-        final prod = (await txn.query('products', where: 'id = ?', whereArgs: [productId])).first;
+        final prod = (await txn.query(
+          'products',
+          where: 'id = ?',
+          whereArgs: [productId],
+        )).first;
         final stock = (prod['stock'] as num).toDouble();
         final newStock = stock + qty;
-        await txn.update('products', {'stock': newStock}, where: 'id = ?', whereArgs: [productId]);
+        await txn.update(
+          'products',
+          {'stock': newStock},
+          where: 'id = ?',
+          whereArgs: [productId],
+        );
         await txn.insert('movements', {
           'productId': productId,
           'type': 'Entrada',
@@ -858,12 +1533,19 @@ class AppDatabase {
           'reason': 'Recepción de compra',
           'createdAt': DateTime.now().toIso8601String(),
         });
-        await txn.update('purchase_items', {'receivedQty': qty}, where: 'id = ?', whereArgs: [itemId]);
+        await txn.update(
+          'purchase_items',
+          {'receivedQty': qty},
+          where: 'id = ?',
+          whereArgs: [itemId],
+        );
       }
-      await txn.update('purchases', {
-        'status': 'Recibido',
-        'receivedAt': DateTime.now().toIso8601String(),
-      }, where: 'id = ?', whereArgs: [purchaseId]);
+      await txn.update(
+        'purchases',
+        {'status': 'Recibido', 'receivedAt': DateTime.now().toIso8601String()},
+        where: 'id = ?',
+        whereArgs: [purchaseId],
+      );
       await txn.insert('notifications', {
         'userId': warehouse.id,
         'title': 'Compra recibida',
@@ -902,11 +1584,21 @@ class AppDatabase {
     }).toList();
   }
 
-  Future<void> startTrip({required int assetId, required int driverId, required String destination, required double startKm}) async {
+  Future<void> startTrip({
+    required int assetId,
+    required int driverId,
+    required String destination,
+    required double startKm,
+  }) async {
     final db = await database;
     await db.transaction((txn) async {
-      final a = (await txn.query('assets', where: 'id = ?', whereArgs: [assetId])).first;
-      if (a['status'] != 'Disponible') throw Exception('El activo no está disponible');
+      final a = (await txn.query(
+        'assets',
+        where: 'id = ?',
+        whereArgs: [assetId],
+      )).first;
+      if (a['status'] != 'Disponible')
+        throw Exception('El activo no está disponible');
       await txn.insert('trips', {
         'assetId': assetId,
         'driverId': driverId,
@@ -916,25 +1608,50 @@ class AppDatabase {
         'status': 'En ruta',
         'incident': 'Ninguna',
       });
-      await txn.update('assets', {'status': 'En ruta', 'km': startKm}, where: 'id = ?', whereArgs: [assetId]);
+      await txn.update(
+        'assets',
+        {'status': 'En ruta', 'km': startKm},
+        where: 'id = ?',
+        whereArgs: [assetId],
+      );
     });
   }
 
-  Future<void> endTrip({required int tripId, required double endKm, required String incident, required String notes}) async {
+  Future<void> endTrip({
+    required int tripId,
+    required double endKm,
+    required String incident,
+    required String notes,
+  }) async {
     final db = await database;
     await db.transaction((txn) async {
-      final t = (await txn.query('trips', where: 'id = ?', whereArgs: [tripId])).first;
+      final t = (await txn.query(
+        'trips',
+        where: 'id = ?',
+        whereArgs: [tripId],
+      )).first;
       final startKm = (t['startKm'] as num).toDouble();
-      if (endKm < startKm) throw Exception('El km final debe ser mayor al inicial');
-      await txn.update('trips', {
-        'endKm': endKm,
-        'endAt': DateTime.now().toIso8601String(),
-        'status': 'Finalizado',
-        'incident': incident,
-        'notes': notes,
-      }, where: 'id = ?', whereArgs: [tripId]);
+      if (endKm < startKm)
+        throw Exception('El km final debe ser mayor al inicial');
+      await txn.update(
+        'trips',
+        {
+          'endKm': endKm,
+          'endAt': DateTime.now().toIso8601String(),
+          'status': 'Finalizado',
+          'incident': incident,
+          'notes': notes,
+        },
+        where: 'id = ?',
+        whereArgs: [tripId],
+      );
       final status = incident == 'Ninguna' ? 'Disponible' : 'Fuera de servicio';
-      await txn.update('assets', {'status': status, 'km': endKm}, where: 'id = ?', whereArgs: [t['assetId']]);
+      await txn.update(
+        'assets',
+        {'status': status, 'km': endKm},
+        where: 'id = ?',
+        whereArgs: [t['assetId']],
+      );
       if (incident != 'Ninguna') {
         final managers = await txn.query('users', where: "role = 'Gerente'");
         for (final m in managers) {
@@ -970,8 +1687,18 @@ class AppDatabase {
   }) async {
     final db = await database;
     return db.transaction((txn) async {
-      final last = await txn.query('fuel', where: 'assetId = ?', whereArgs: [assetId], orderBy: 'createdAt DESC', limit: 1);
-      final asset = (await txn.query('assets', where: 'id = ?', whereArgs: [assetId])).first;
+      final last = await txn.query(
+        'fuel',
+        where: 'assetId = ?',
+        whereArgs: [assetId],
+        orderBy: 'createdAt DESC',
+        limit: 1,
+      );
+      final asset = (await txn.query(
+        'assets',
+        where: 'id = ?',
+        whereArgs: [assetId],
+      )).first;
       double? efficiency;
       double deviation = 0;
       if (last.isNotEmpty && gallons > 0) {
@@ -991,14 +1718,20 @@ class AppDatabase {
         'createdAt': DateTime.now().toIso8601String(),
       });
       if (efficiency != null && efficiency > 0) {
-        await txn.update('assets', {'avgEfficiency': efficiency, 'km': km}, where: 'id = ?', whereArgs: [assetId]);
+        await txn.update(
+          'assets',
+          {'avgEfficiency': efficiency, 'km': km},
+          where: 'id = ?',
+          whereArgs: [assetId],
+        );
         if (deviation < -10) {
           final managers = await txn.query('users', where: "role = 'Gerente'");
           for (final m in managers) {
             await txn.insert('notifications', {
               'userId': m['id'],
               'title': 'Desviación de consumo',
-              'body': '${asset['plate']} · ${deviation.toStringAsFixed(0)}% vs. promedio. Se revisará el consumo.',
+              'body':
+                  '${asset['plate']} · ${deviation.toStringAsFixed(0)}% vs. promedio. Se revisará el consumo.',
               'type': 'consumo',
               'read': 0,
               'createdAt': DateTime.now().toIso8601String(),
@@ -1012,44 +1745,101 @@ class AppDatabase {
 
   Future<List<AppNotification>> notifications(int userId) async {
     final db = await database;
-    final rows = await db.query('notifications', where: 'userId = ?', whereArgs: [userId], orderBy: 'createdAt DESC');
+    final rows = await db.query(
+      'notifications',
+      where: 'userId = ?',
+      whereArgs: [userId],
+      orderBy: 'createdAt DESC',
+    );
     return rows.map(AppNotification.fromMap).toList();
   }
 
   Future<void> markNotificationRead(int id) async {
     final db = await database;
-    await db.update('notifications', {'read': 1}, where: 'id = ?', whereArgs: [id]);
+    await db.update(
+      'notifications',
+      {'read': 1},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<void> markAllNotificationsRead(int userId) async {
     final db = await database;
-    await db.update('notifications', {'read': 1}, where: 'userId = ?', whereArgs: [userId]);
+    await db.update(
+      'notifications',
+      {'read': 1},
+      where: 'userId = ?',
+      whereArgs: [userId],
+    );
   }
 
   Future<Attendance?> attendanceToday(int userId) async {
     final db = await database;
     final today = DateTime.now().toIso8601String().substring(0, 10);
-    final rows = await db.query('attendance', where: 'userId = ? AND date = ?', whereArgs: [userId, today]);
+    final rows = await db.query(
+      'attendance',
+      where: 'userId = ? AND date = ?',
+      whereArgs: [userId, today],
+    );
     return rows.isEmpty ? null : Attendance.fromMap(rows.first);
   }
 
   Future<List<Attendance>> attendanceHistory(int userId) async {
     final db = await database;
-    final rows = await db.query('attendance', where: 'userId = ?', whereArgs: [userId], orderBy: 'date DESC', limit: 30);
+    final rows = await db.query(
+      'attendance',
+      where: 'userId = ?',
+      whereArgs: [userId],
+      orderBy: 'date DESC',
+      limit: 30,
+    );
     return rows.map(Attendance.fromMap).toList();
   }
 
   Future<int> pendingAttendance(int userId) async {
     final db = await database;
-    final rows = await db.rawQuery('SELECT COUNT(*) AS c FROM attendance WHERE userId = ? AND synced = 0', [userId]);
+    final rows = await db.rawQuery(
+      'SELECT COUNT(*) AS c FROM attendance WHERE userId = ? AND synced = 0',
+      [userId],
+    );
     return (rows.first['c'] as int?) ?? 0;
   }
 
-  Future<Attendance> markAttendance(int userId, String type, bool offline) async {
+  Future<List<Attendance>> pendingAttendanceRecords(int userId) async {
+    final db = await database;
+    final rows = await db.query(
+      'attendance',
+      where: 'userId = ? AND synced = 0',
+      whereArgs: [userId],
+      orderBy: 'date ASC',
+    );
+    return rows.map(Attendance.fromMap).toList();
+  }
+
+  Future<void> markAttendanceSynced(int attendanceId) async {
+    final db = await database;
+    await db.update(
+      'attendance',
+      {'synced': 1, 'offline': 0},
+      where: 'id = ?',
+      whereArgs: [attendanceId],
+    );
+  }
+
+  Future<Attendance> markAttendance(
+    int userId,
+    String type,
+    bool offline,
+  ) async {
     final db = await database;
     final today = DateTime.now().toIso8601String().substring(0, 10);
     final now = DateTime.now().toIso8601String();
-    final rows = await db.query('attendance', where: 'userId = ? AND date = ?', whereArgs: [userId, today]);
+    final rows = await db.query(
+      'attendance',
+      where: 'userId = ? AND date = ?',
+      whereArgs: [userId, today],
+    );
     if (rows.isEmpty) {
       final id = await db.insert('attendance', {
         'userId': userId,
@@ -1057,64 +1847,116 @@ class AppDatabase {
         'checkIn': type == 'in' ? now : null,
         'checkOut': type == 'out' ? now : null,
         'offline': offline ? 1 : 0,
-        'synced': offline ? 0 : 1,
+        'synced': 0,
       });
-      return Attendance(id: id, userId: userId, date: today, checkIn: type == 'in' ? now : null, checkOut: type == 'out' ? now : null, offline: offline, synced: !offline);
+      return Attendance(
+        id: id,
+        userId: userId,
+        date: today,
+        checkIn: type == 'in' ? now : null,
+        checkOut: type == 'out' ? now : null,
+        offline: offline,
+        synced: false,
+      );
     }
     final row = rows.first;
-    if (type == 'in' && row['checkIn'] != null) throw Exception('Ya marcaste tu ingreso hoy');
-    if (type == 'out' && row['checkOut'] != null) throw Exception('Ya marcaste tu salida hoy');
-    await db.update('attendance', {
-      if (type == 'in') 'checkIn': now,
-      if (type == 'out') 'checkOut': now,
-      'offline': offline ? 1 : 0,
-      'synced': offline ? 0 : 1,
-    }, where: 'id = ?', whereArgs: [row['id']]);
-    final updated = (await db.query('attendance', where: 'id = ?', whereArgs: [row['id']])).first;
+    if (type == 'in' && row['checkIn'] != null)
+      throw Exception('Ya marcaste tu ingreso hoy');
+    if (type == 'out' && row['checkOut'] != null)
+      throw Exception('Ya marcaste tu salida hoy');
+    await db.update(
+      'attendance',
+      {
+        if (type == 'in') 'checkIn': now,
+        if (type == 'out') 'checkOut': now,
+        'offline': offline ? 1 : 0,
+        'synced': 0,
+      },
+      where: 'id = ?',
+      whereArgs: [row['id']],
+    );
+    final updated = (await db.query(
+      'attendance',
+      where: 'id = ?',
+      whereArgs: [row['id']],
+    )).first;
     return Attendance.fromMap(updated);
   }
 
   Future<void> syncAttendance(int userId) async {
     final db = await database;
-    await db.update('attendance', {'synced': 1}, where: 'userId = ? AND synced = 0', whereArgs: [userId]);
+    await db.update(
+      'attendance',
+      {'synced': 1},
+      where: 'userId = ? AND synced = 0',
+      whereArgs: [userId],
+    );
   }
 
   Future<Map<String, dynamic>> dashboardStats() async {
     final db = await database;
     final today = DateTime.now();
-    final monthStart = DateTime(today.year, today.month, 1).toIso8601String().substring(0, 10);
+    final monthStart = DateTime(
+      today.year,
+      today.month,
+      1,
+    ).toIso8601String().substring(0, 10);
     final attendanceRows = await db.rawQuery(
       "SELECT COUNT(*) AS c FROM attendance a JOIN users u ON u.id = a.userId WHERE a.date >= ? AND u.role != 'Gerente'",
       [monthStart],
     );
-    final userRows = await db.rawQuery("SELECT COUNT(*) AS c FROM users WHERE role != 'Gerente'");
+    final userRows = await db.rawQuery(
+      "SELECT COUNT(*) AS c FROM users WHERE role != 'Gerente'",
+    );
     final users = (userRows.first['c'] as int?) ?? 1;
     final workDays = _workingDays(monthStart, today);
-    final attendancePct = workDays == 0 ? 0.0 : ((attendanceRows.first['c'] as int? ?? 0) / (users * workDays) * 100).clamp(0, 100).toDouble();
+    final attendancePct = workDays == 0
+        ? 0.0
+        : ((attendanceRows.first['c'] as int? ?? 0) / (users * workDays) * 100)
+              .clamp(0, 100)
+              .toDouble();
 
-    final countRows = await db.rawQuery('SELECT COUNT(*) AS total, SUM(CASE WHEN ABS(systemStock - countedStock) < 0.001 THEN 1 ELSE 0 END) AS ok FROM counts');
+    final countRows = await db.rawQuery(
+      'SELECT COUNT(*) AS total, SUM(CASE WHEN ABS(systemStock - countedStock) < 0.001 THEN 1 ELSE 0 END) AS ok FROM counts',
+    );
     final countTotal = (countRows.first['total'] as int?) ?? 0;
     final countOk = (countRows.first['ok'] as int?) ?? 0;
     final inventoryPct = countTotal == 0 ? 100.0 : (countOk / countTotal * 100);
 
-    final devRows = await db.rawQuery("SELECT COUNT(*) AS c FROM notifications WHERE type = 'consumo' AND read = 0");
+    final devRows = await db.rawQuery(
+      "SELECT COUNT(*) AS c FROM notifications WHERE type = 'consumo' AND read = 0",
+    );
     final deviationCount = (devRows.first['c'] as int?) ?? 0;
 
     final reqRows = await db.rawQuery('SELECT COUNT(*) AS c FROM requests');
     final purRows = await db.rawQuery('SELECT COUNT(*) AS c FROM purchases');
     final tripRows = await db.rawQuery('SELECT COUNT(*) AS c FROM trips');
     final attRows = await db.rawQuery('SELECT COUNT(*) AS c FROM attendance');
-    final digital = ((reqRows.first['c'] as int? ?? 0) + (purRows.first['c'] as int? ?? 0) + (tripRows.first['c'] as int? ?? 0) + (attRows.first['c'] as int? ?? 0));
+    final digital =
+        ((reqRows.first['c'] as int? ?? 0) +
+        (purRows.first['c'] as int? ?? 0) +
+        (tripRows.first['c'] as int? ?? 0) +
+        (attRows.first['c'] as int? ?? 0));
     final adoptionPct = (digital / 80 * 100).clamp(0, 100).toDouble();
 
-    final pendingReq = await db.rawQuery("SELECT COUNT(*) AS c FROM requests WHERE status = 'Solicitado'");
-    final pendingPur = await db.rawQuery("SELECT COUNT(*) AS c FROM purchases WHERE status = 'Solicitud'");
-    final pending = (pendingReq.first['c'] as int? ?? 0) + (pendingPur.first['c'] as int? ?? 0);
+    final pendingReq = await db.rawQuery(
+      "SELECT COUNT(*) AS c FROM requests WHERE status = 'Solicitado'",
+    );
+    final pendingPur = await db.rawQuery(
+      "SELECT COUNT(*) AS c FROM purchases WHERE status = 'Solicitud'",
+    );
+    final pending =
+        (pendingReq.first['c'] as int? ?? 0) +
+        (pendingPur.first['c'] as int? ?? 0);
 
-    final lowRows = await db.rawQuery('SELECT COUNT(*) AS c FROM products WHERE stock <= minStock');
+    final lowRows = await db.rawQuery(
+      'SELECT COUNT(*) AS c FROM products WHERE stock <= minStock',
+    );
     final lowStock = (lowRows.first['c'] as int?) ?? 0;
 
-    final payableRows = await db.rawQuery("SELECT COALESCE(SUM(total), 0) AS s FROM purchases WHERE status IN ('Aprobado','Recibido')");
+    final payableRows = await db.rawQuery(
+      "SELECT COALESCE(SUM(total), 0) AS s FROM purchases WHERE status IN ('Aprobado','Recibido')",
+    );
     final payable = (payableRows.first['s'] as num? ?? 0).toDouble();
 
     final purchasesByWeek = <double>[];
@@ -1151,22 +1993,38 @@ class AppDatabase {
     final start = DateTime.parse(startIso);
     int count = 0;
     for (var d = start; !d.isAfter(end); d = d.add(const Duration(days: 1))) {
-      if (d.weekday != DateTime.saturday && d.weekday != DateTime.sunday) count++;
+      if (d.weekday != DateTime.saturday && d.weekday != DateTime.sunday)
+        count++;
     }
     return count;
   }
 
   Future<List<Map<String, dynamic>>> lowStock() async {
     final db = await database;
-    return db.rawQuery('SELECT * FROM products WHERE stock <= minStock ORDER BY (minStock - stock) DESC');
+    return db.rawQuery(
+      'SELECT * FROM products WHERE stock <= minStock ORDER BY (minStock - stock) DESC',
+    );
   }
 
   Future<void> resetDemo() async {
     final db = await database;
     await db.transaction((txn) async {
       for (final table in [
-        'attendance', 'movements', 'request_items', 'requests', 'purchase_items', 'purchases',
-        'trips', 'fuel', 'notifications', 'counts', 'counters', 'assets', 'suppliers', 'products', 'users',
+        'attendance',
+        'movements',
+        'request_items',
+        'requests',
+        'purchase_items',
+        'purchases',
+        'trips',
+        'fuel',
+        'notifications',
+        'counts',
+        'counters',
+        'assets',
+        'suppliers',
+        'products',
+        'users',
       ]) {
         await txn.delete(table);
       }
