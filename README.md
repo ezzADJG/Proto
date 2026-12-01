@@ -5,10 +5,13 @@
 Aplicación móvil de gestión integrada para operaciones mineras. Hecha con Flutter
 (Android e iOS) y Firebase.
 
-## Descargar APK
+## Descargar
 
-[GAALDADI 1.0.1 · demo](https://github.com/ezzADJG/Proto/releases/latest) —
-`gaaldadi-1.0.1-demo.apk`, firmado con la clave de debug para fines académicos.
+- **Android:** [GAALDADI 1.0.1 · APK](https://github.com/ezzADJG/Proto/releases/latest) —
+  `gaaldadi-1.0.1-demo.apk`, listo para instalar.
+- **iOS:** [IPA sin firmar](https://github.com/ezzADJG/Proto/releases/download/v1.0.1-demo/gaaldadi-1.0.1-unsigned.ipa) —
+  `gaaldadi-1.0.1-unsigned.ipa`; cada persona debe firmarlo con su Apple ID
+  antes de instalarlo. Ver [iOS: IPA y firma](#ios-ipa-y-firma).
 
 ## Qué resuelve
 
@@ -85,6 +88,52 @@ flutter build apk --release
 Genera `build/app/outputs/flutter-apk/app-release.apk`. Firma con la clave de
 debug (configurada en `android/app/build.gradle.kts`), suficiente para la entrega
 del curso; para publicar en Play Store habría que crear un keystore propio.
+
+## iOS: IPA y firma
+
+El release incluye un `.ipa` **sin firma** para que cada persona lo firme con su
+propia cuenta de Apple y lo instale en su equipo.
+
+- Bundle ID: `com.gaaldadi.gaaldadiApp`
+- Versión: `1.0.1` (build `2`)
+- Arquitectura: dispositivo real (arm64), no simulador
+
+### Firmarlo e instalarlo
+
+**Opción rápida — Sideloadly o AltStore** (macOS o Windows):
+
+1. Descargar `gaaldadi-1.0.1-unsigned.ipa`.
+2. Conectar el iPhone y confiar en el equipo.
+3. Abrir el IPA con Sideloadly/AltStore e ingresar el Apple ID.
+4. Instalar y, en el iPhone, confiar en el desarrollador desde Ajustes.
+
+Con un Apple ID gratuito la app funciona **7 días** y hay que volver a firmarla.
+Con una cuenta de Apple Developer (paga) dura **1 año**.
+
+**Opción con certificado — zsign o similar:**
+
+```bash
+zsign -k certificado.p12 -p contraseña -m perfil.mobileprovision \
+  -o gaaldadi-firmado.ipa gaaldadi-1.0.1-unsigned.ipa
+```
+
+Luego instalar con Xcode (Window → Devices and Simulators) o `ios-deploy`.
+
+**Opción recomendada para desarrollo — compilar desde el código:**
+
+```bash
+git clone https://github.com/ezzADJG/Proto.git
+cd Proto
+flutter pub get
+open ios/Runner.xcworkspace
+```
+
+En Xcode: seleccionar el equipo en *Signing & Capabilities*, conectar el iPhone
+y ejecutar. Xcode crea el perfil automáticamente.
+
+> "Cualquier equipo" significa cualquier iPhone incluido en el perfil de firma
+> de esa persona. Para distribución sin límites ni vencimiento hace falta
+> TestFlight/App Store con una cuenta de Apple Developer.
 
 ## Primer arranque y datos
 
