@@ -17,6 +17,14 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
+    // Android Lint de AGP 9 falla al analizar las librerías de Firebase con
+    // Kotlin 2.4 (NoSuchMethodError en JavaDocParser). El build de release no
+    // necesita lintVital, así que se omite en todos los módulos.
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) {
+            enabled = false
+        }
+    }
 }
 
 tasks.register<Delete>("clean") {
