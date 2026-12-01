@@ -77,9 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.menu, color: Colors.white, size: 24),
-                    const SizedBox(width: 14),
-                    const Text('GAALDADI', style: AppText.header),
+                    const BrandLogo(onDark: true, height: 36),
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -107,18 +105,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                const Padding(
-                  padding: EdgeInsets.only(left: 38),
-                  child: Text(
-                    'Gestión integrada',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13,
-                      color: Color(0xFFC9D6EA),
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -127,33 +113,13 @@ class _LoginScreenState extends State<LoginScreen> {
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
               child: Column(
                 children: [
-                  Container(
-                    width: 74,
-                    height: 74,
-                    decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Icon(
-                      Icons.person_outline,
-                      size: 38,
-                      color: AppColors.primary,
-                    ),
+                  const BrandLogo(
+                    vertical: true,
+                    height: 156,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 6),
                   const Text(
-                    'GAALDADI',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.navy,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Gestión integrada de operaciones',
+                    'Operaciones mineras conectadas',
                     style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,

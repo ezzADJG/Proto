@@ -1019,9 +1019,18 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Center(
-            child: Text(
-              'GAALDADI 1.0.0 · demo local',
-              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+            child: Column(
+              children: [
+                BrandLogo(symbolOnly: true, height: 44),
+                SizedBox(height: 8),
+                Text(
+                  'GAALDADI 1.0.1 · demo',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

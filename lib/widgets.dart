@@ -29,6 +29,52 @@ String timeOnly(String? iso) {
   return DateFormat('HH:mm').format(d);
 }
 
+class BrandLogo extends StatelessWidget {
+  final double height;
+  final bool onDark;
+  final bool vertical;
+  final bool symbolOnly;
+  final Alignment alignment;
+
+  const BrandLogo({
+    super.key,
+    this.height = 40,
+    this.onDark = false,
+    this.vertical = false,
+    this.symbolOnly = false,
+    this.alignment = Alignment.center,
+  });
+
+  String get _asset {
+    if (symbolOnly) {
+      return onDark
+          ? 'assets/logos/symbol_on_dark.png'
+          : 'assets/logos/symbol_on_light.png';
+    }
+    if (vertical) {
+      return onDark
+          ? 'assets/logos/logo_vertical_on_dark.png'
+          : 'assets/logos/logo_vertical_on_light.png';
+    }
+    return onDark
+        ? 'assets/logos/logo_on_dark.png'
+        : 'assets/logos/logo_on_light.png';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      _asset,
+      height: height,
+      alignment: alignment,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      gaplessPlayback: true,
+      semanticLabel: 'GAALDADI',
+    );
+  }
+}
+
 class AppHeader extends StatelessWidget {
   final String title;
   final bool subScreen;

@@ -1,12 +1,14 @@
 # GAALDADI
 
+<img src="assets/logos/logo_on_light.png" width="280" alt="GAALDADI">
+
 Aplicación móvil de gestión integrada para operaciones mineras. Hecha con Flutter
 (Android e iOS) y Firebase.
 
 ## Descargar APK
 
-[GAALDADI 1.0.0 · demo](https://github.com/ezzADJG/Proto/releases/latest) —
-`gaaldadi-1.0.0-demo.apk`, firmado con la clave de debug para fines académicos.
+[GAALDADI 1.0.1 · demo](https://github.com/ezzADJG/Proto/releases/latest) —
+`gaaldadi-1.0.1-demo.apk`, firmado con la clave de debug para fines académicos.
 
 ## Qué resuelve
 
@@ -95,6 +97,17 @@ del curso; para publicar en Play Store habría que crear un keystore propio.
 Para empezar de cero en un equipo: borrar datos de la app (o reinstalarla), iniciar
 sesión una vez y esperar la sincronización.
 
+## Identidad visual
+
+- **Icono**: símbolo de GAALDADI en azul institucional `#14305C`, con variante
+  adaptativa de Android (fondo, frente y máscara) y todos los tamaños de iOS.
+- **Splash**: fondo azul institucional con el símbolo en blanco, tanto en Android
+  (incluido Android 12) como en iOS.
+- **Logo en la app**: versión horizontal en la cabecera del login, versión vertical
+  en el cuerpo y símbolo en el perfil.
+- Los recursos editables están en `assets/logos/` y el paquete original se conserva
+  fuera del repositorio.
+
 ## Credenciales de demo
 
 Contraseña para todas las cuentas: `Gaaldadi2026`.
@@ -118,7 +131,7 @@ lib/
   state.dart             estado de la app y casos de uso
   db.dart                esquema SQLite, datos semilla y lógica de negocio
   models.dart            modelos de datos
-  firebase_sync.dart     Auth, perfiles y sincronización de asistencia
+  firebase_sync.dart     Auth, perfiles y sincronización con Firestore
   firebase_options.dart  configuración de Firebase por plataforma
   screens/               pantallas por módulo
   widgets.dart           componentes compartidos
