@@ -526,15 +526,21 @@ class StatusChip extends StatelessWidget {
       case 'Entregado':
       case 'Recibido':
       case 'Pagado':
+      case 'Cobrado':
+      case 'Cobrada':
+      case 'Despachado':
+      case 'Completado':
       case 'Disponible':
       case 'Finalizado':
-      case 'Cobrada':
         return AppColors.success;
       case 'Rechazado':
       case 'Anulado':
+      case 'Vencido':
       case 'Fuera de servicio':
         return AppColors.error;
       case 'Pendiente':
+      case 'Programado':
+      case 'En proceso':
       case 'En preparación':
       case 'En ruta':
       case 'En mantenimiento':

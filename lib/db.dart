@@ -13,7 +13,7 @@ class AppDatabase {
     final dir = await getDatabasesPath();
     _db = await openDatabase(
       p.join(dir, 'gaaldadi.db'),
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await _createSchema(db);
         await _seed(db);
@@ -21,6 +21,10 @@ class AppDatabase {
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await db.update('users', {'password': '', 'pin': ''});
+        }
+        if (oldVersion < 3) {
+          await _createOperationsSchema(db);
+          await _seedOperations(db, DateTime.now());
         }
       },
     );
@@ -210,6 +214,66 @@ class AppDatabase {
         countedStock REAL NOT NULL,
         createdAt TEXT NOT NULL,
         reason TEXT NOT NULL DEFAULT ''
+      )
+    ''');
+    await _createOperationsSchema(db);
+  }
+
+  Future<void> _createOperationsSchema(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE finance_docs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,
+        number TEXT NOT NULL,
+        counterparty TEXT NOT NULL,
+        concept TEXT NOT NULL,
+        amount REAL NOT NULL,
+        dueDate TEXT NOT NULL,
+        status TEXT NOT NULL,
+        settledAt TEXT,
+        method TEXT NOT NULL DEFAULT ''
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE cash_movements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date TEXT NOT NULL,
+        concept TEXT NOT NULL,
+        type TEXT NOT NULL,
+        amount REAL NOT NULL,
+        document TEXT NOT NULL DEFAULT ''
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE sales (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        number TEXT NOT NULL,
+        client TEXT NOT NULL,
+        service TEXT NOT NULL,
+        quantity REAL NOT NULL,
+        unit TEXT NOT NULL,
+        amount REAL NOT NULL,
+        date TEXT NOT NULL,
+        status TEXT NOT NULL,
+        dispatchedAt TEXT,
+        collectedAt TEXT,
+        financeDocId INTEGER
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE maintenance (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        number TEXT NOT NULL,
+        assetId INTEGER NOT NULL,
+        type TEXT NOT NULL,
+        description TEXT NOT NULL,
+        scheduledDate TEXT NOT NULL,
+        status TEXT NOT NULL,
+        technicianId INTEGER,
+        cost REAL NOT NULL DEFAULT 0,
+        startedAt TEXT,
+        completedAt TEXT,
+        notes TEXT NOT NULL DEFAULT ''
       )
     ''');
   }
@@ -1015,6 +1079,8 @@ class AppDatabase {
     for (final n in notifications) {
       await db.insert('notifications', n);
     }
+
+    await _seedOperations(db, today);
   }
 
   Future<void> _notify(
@@ -1893,6 +1959,266 @@ class AppDatabase {
     );
   }
 
+  Future<List<FinanceDoc>> financeDocs() async {
+    final db = await database;
+    final rows = await db.query('finance_docs', orderBy: 'dueDate ASC');
+    return rows.map(FinanceDoc.fromMap).toList();
+  }
+
+  Future<List<CashMovement>> cashMovements({int limit = 6}) async {
+    final db = await database;
+    final rows = await db.query(
+      'cash_movements',
+      orderBy: 'date DESC, id DESC',
+      limit: limit,
+    );
+    return rows.map(CashMovement.fromMap).toList();
+  }
+
+  Future<Map<String, num>> financeStats() async {
+    final db = await database;
+    final payable = await db.rawQuery(
+      "SELECT COALESCE(SUM(amount), 0) AS total FROM finance_docs "
+      "WHERE kind = 'pagar' AND status IN ('Pendiente', 'Vencido')",
+    );
+    final receivable = await db.rawQuery(
+      "SELECT COALESCE(SUM(amount), 0) AS total FROM finance_docs "
+      "WHERE kind = 'cobrar' AND status IN ('Pendiente', 'Vencido')",
+    );
+    final overdue = await db.rawQuery(
+      "SELECT COUNT(*) AS total FROM finance_docs WHERE status = 'Vencido'",
+    );
+    final income = await db.rawQuery(
+      "SELECT COALESCE(SUM(amount), 0) AS total FROM cash_movements "
+      "WHERE type = 'Ingreso'",
+    );
+    final expense = await db.rawQuery(
+      "SELECT COALESCE(SUM(amount), 0) AS total FROM cash_movements "
+      "WHERE type = 'Egreso'",
+    );
+    final cash =
+        ((income.first['total'] as num?) ?? 0) -
+        ((expense.first['total'] as num?) ?? 0);
+    return {
+      'payable': (payable.first['total'] as num?) ?? 0,
+      'receivable': (receivable.first['total'] as num?) ?? 0,
+      'overdue': (overdue.first['total'] as num?) ?? 0,
+      'cash': cash,
+    };
+  }
+
+  Future<FinanceDoc?> settleFinanceDoc(
+    int id, {
+    String method = 'Transferencia',
+  }) async {
+    final db = await database;
+    final rows = await db.query(
+      'finance_docs',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (rows.isEmpty) return null;
+    final doc = FinanceDoc.fromMap(rows.first);
+    if (doc.isSettled) return doc;
+    final now = DateTime.now().toIso8601String();
+    final status = doc.isPayable ? 'Pagado' : 'Cobrado';
+    await db.update(
+      'finance_docs',
+      {'status': status, 'settledAt': now, 'method': method},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    await db.insert('cash_movements', {
+      'date': now,
+      'concept':
+          '${doc.isPayable ? 'Pago' : 'Cobro'} ${doc.number} · ${doc.counterparty}',
+      'type': doc.isPayable ? 'Egreso' : 'Ingreso',
+      'amount': doc.amount,
+      'document': doc.number,
+    });
+    await db.update(
+      'sales',
+      {'status': 'Cobrado', 'collectedAt': now},
+      where: 'financeDocId = ?',
+      whereArgs: [id],
+    );
+    await _notifyRole(
+      'Gerente',
+      doc.isPayable ? 'Pago registrado' : 'Cobro registrado',
+      '${doc.number} · ${doc.counterparty} · S/ ${doc.amount.toStringAsFixed(2)}',
+      'finanzas',
+    );
+    final updated = await db.query(
+      'finance_docs',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    return updated.isEmpty ? null : FinanceDoc.fromMap(updated.first);
+  }
+
+  Future<List<Sale>> sales() async {
+    final db = await database;
+    final rows = await db.query('sales', orderBy: 'date DESC, id DESC');
+    return rows.map(Sale.fromMap).toList();
+  }
+
+  Future<void> dispatchSale(int id) async {
+    final db = await database;
+    final rows = await db.query('sales', where: 'id = ?', whereArgs: [id]);
+    if (rows.isEmpty) return;
+    final sale = Sale.fromMap(rows.first);
+    if (sale.status != 'Pendiente') return;
+    final now = DateTime.now();
+    var financeId = sale.financeDocId;
+    if (financeId == null) {
+      final number = await _nextCounter(db, 'finance');
+      financeId = await db.insert('finance_docs', {
+        'kind': 'cobrar',
+        'number': 'FIN-${number.toString().padLeft(4, '0')}',
+        'counterparty': sale.client,
+        'concept': '${sale.service} · ${sale.number}',
+        'amount': sale.amount,
+        'dueDate': now
+            .add(const Duration(days: 15))
+            .toIso8601String()
+            .substring(0, 10),
+        'status': 'Pendiente',
+      });
+    }
+    await db.update(
+      'sales',
+      {
+        'status': 'Despachado',
+        'dispatchedAt': now.toIso8601String(),
+        'financeDocId': financeId,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    await _notifyRole(
+      'Gerente',
+      'Venta despachada',
+      '${sale.number} · ${sale.client} · S/ ${sale.amount.toStringAsFixed(2)}',
+      'ventas',
+    );
+  }
+
+  Future<void> collectSale(int id, {String method = 'Transferencia'}) async {
+    final db = await database;
+    final rows = await db.query('sales', where: 'id = ?', whereArgs: [id]);
+    if (rows.isEmpty) return;
+    final sale = Sale.fromMap(rows.first);
+    if (sale.isCollected) return;
+    if (sale.financeDocId != null) {
+      await settleFinanceDoc(sale.financeDocId!, method: method);
+      return;
+    }
+    final now = DateTime.now().toIso8601String();
+    await db.update(
+      'sales',
+      {'status': 'Cobrado', 'collectedAt': now},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    await db.insert('cash_movements', {
+      'date': now,
+      'concept': 'Cobro ${sale.number} · ${sale.client}',
+      'type': 'Ingreso',
+      'amount': sale.amount,
+      'document': sale.number,
+    });
+    await _notifyRole(
+      'Gerente',
+      'Venta cobrada',
+      '${sale.number} · ${sale.client} · S/ ${sale.amount.toStringAsFixed(2)}',
+      'ventas',
+    );
+  }
+
+  Future<List<MaintenanceOrder>> maintenanceOrders() async {
+    final db = await database;
+    final rows = await db.query('maintenance', orderBy: 'scheduledDate ASC');
+    return rows.map(MaintenanceOrder.fromMap).toList();
+  }
+
+  Future<void> startMaintenance(int id) async {
+    final db = await database;
+    final rows = await db.query(
+      'maintenance',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (rows.isEmpty) return;
+    final order = MaintenanceOrder.fromMap(rows.first);
+    if (order.status != 'Programado') return;
+    final now = DateTime.now().toIso8601String();
+    await db.update(
+      'maintenance',
+      {'status': 'En proceso', 'startedAt': now},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    await db.update(
+      'assets',
+      {'status': 'En mantenimiento'},
+      where: 'id = ?',
+      whereArgs: [order.assetId],
+    );
+    await _notifyRole(
+      'Gerente',
+      'Mantenimiento iniciado',
+      '${order.number} · ${order.description}',
+      'mantenimiento',
+    );
+  }
+
+  Future<void> completeMaintenance(
+    int id, {
+    double? cost,
+    String notes = '',
+  }) async {
+    final db = await database;
+    final rows = await db.query(
+      'maintenance',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (rows.isEmpty) return;
+    final order = MaintenanceOrder.fromMap(rows.first);
+    if (order.isDone) return;
+    final now = DateTime.now().toIso8601String();
+    await db.update(
+      'maintenance',
+      {
+        'status': 'Completado',
+        'completedAt': now,
+        'cost': cost ?? order.cost,
+        'notes': notes.isEmpty ? order.notes : notes,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    final open = await db.query(
+      'maintenance',
+      where: "assetId = ? AND status != 'Completado'",
+      whereArgs: [order.assetId],
+    );
+    if (open.isEmpty) {
+      await db.update(
+        'assets',
+        {'status': 'Disponible'},
+        where: 'id = ?',
+        whereArgs: [order.assetId],
+      );
+    }
+    await _notifyRole(
+      'Gerente',
+      'Mantenimiento completado',
+      '${order.number} · ${order.description}',
+      'mantenimiento',
+    );
+  }
+
   Future<Map<String, dynamic>> dashboardStats() async {
     final db = await database;
     final today = DateTime.now();
@@ -2020,6 +2346,10 @@ class AppDatabase {
         'fuel',
         'notifications',
         'counts',
+        'finance_docs',
+        'cash_movements',
+        'sales',
+        'maintenance',
         'counters',
         'assets',
         'suppliers',
@@ -2031,5 +2361,302 @@ class AppDatabase {
       await txn.delete('sqlite_sequence');
     });
     await _seed(db);
+  }
+
+  Future<void> _seedOperations(Database db, DateTime today) async {
+    String iso(DateTime d) => d.toIso8601String();
+    String day(DateTime d) => d.toIso8601String().substring(0, 10);
+
+    // Finanzas: cuentas por pagar y por cobrar.
+    Future<int> addFinance(
+      String kind,
+      String number,
+      String counterparty,
+      String concept,
+      double amount,
+      DateTime due,
+      String status, {
+      DateTime? settled,
+      String method = '',
+    }) {
+      return db.insert('finance_docs', {
+        'kind': kind,
+        'number': number,
+        'counterparty': counterparty,
+        'concept': concept,
+        'amount': amount,
+        'dueDate': day(due),
+        'status': status,
+        'settledAt': settled == null ? null : iso(settled),
+        'method': method,
+      });
+    }
+
+    await addFinance(
+      'pagar',
+      'FIN-0001',
+      'Seguridad Laboral Andina',
+      'Guantes y lentes de seguridad',
+      730.00,
+      today.add(const Duration(days: 5)),
+      'Pendiente',
+    );
+    await addFinance(
+      'pagar',
+      'FIN-0002',
+      'Ferretería Industrial Lima',
+      'Filtros y aceite hidráulico',
+      1240.50,
+      today.subtract(const Duration(days: 2)),
+      'Vencido',
+    );
+    await addFinance(
+      'pagar',
+      'FIN-0003',
+      'Transportes del Sur',
+      'Flete de materiales a mina',
+      480.00,
+      today.add(const Duration(days: 12)),
+      'Pendiente',
+    );
+    await addFinance(
+      'pagar',
+      'FIN-0004',
+      'Seguridad Laboral Andina',
+      'Compra COM-00001',
+      73.16,
+      today.subtract(const Duration(days: 3)),
+      'Pagado',
+      settled: today.subtract(const Duration(days: 3)),
+      method: 'Transferencia',
+    );
+    final f5 = await addFinance(
+      'cobrar',
+      'FIN-0005',
+      'Minera Cerro Verde',
+      'Servicio de chancado · lote 12',
+      8500.00,
+      today.add(const Duration(days: 8)),
+      'Pendiente',
+    );
+    final f6 = await addFinance(
+      'cobrar',
+      'FIN-0006',
+      'Constructora Andina',
+      'Alquiler de volquete · 3 días',
+      3200.00,
+      today.subtract(const Duration(days: 1)),
+      'Vencido',
+    );
+    final f7 = await addFinance(
+      'cobrar',
+      'FIN-0007',
+      'Minera Cerro Verde',
+      'Transporte de mineral · lote 11',
+      6400.00,
+      today.subtract(const Duration(days: 5)),
+      'Cobrado',
+      settled: today.subtract(const Duration(days: 5)),
+      method: 'Transferencia',
+    );
+    final f8 = await addFinance(
+      'cobrar',
+      'FIN-0008',
+      'Consorcio Vial Sur',
+      'Movimiento de tierras · frente 3',
+      4750.00,
+      today.add(const Duration(days: 18)),
+      'Pendiente',
+    );
+
+    final cash = <Map<String, Object?>>[
+      {
+        'date': iso(today.subtract(const Duration(days: 20))),
+        'concept': 'Aporte de caja inicial',
+        'type': 'Ingreso',
+        'amount': 5000.00,
+        'document': '',
+      },
+      {
+        'date': iso(today.subtract(const Duration(days: 6))),
+        'concept': 'Combustible de flota',
+        'type': 'Egreso',
+        'amount': 900.00,
+        'document': '',
+      },
+      {
+        'date': iso(today.subtract(const Duration(days: 5))),
+        'concept': 'Cobro FIN-0007 · Minera Cerro Verde',
+        'type': 'Ingreso',
+        'amount': 6400.00,
+        'document': 'FIN-0007',
+      },
+      {
+        'date': iso(today.subtract(const Duration(days: 3))),
+        'concept': 'Pago FIN-0004 · Seguridad Laboral Andina',
+        'type': 'Egreso',
+        'amount': 73.16,
+        'document': 'FIN-0004',
+      },
+      {
+        'date': iso(today.subtract(const Duration(days: 2))),
+        'concept': 'Cobro parcial FIN-0005',
+        'type': 'Ingreso',
+        'amount': 1200.00,
+        'document': 'FIN-0005',
+      },
+    ];
+    for (final c in cash) {
+      await db.insert('cash_movements', c);
+    }
+
+    // Ventas: servicios prestados y su vínculo con la cuenta por cobrar.
+    final sales = <Map<String, Object?>>[
+      {
+        'number': 'VEN-0001',
+        'client': 'Minera Cerro Verde',
+        'service': 'Servicio de chancado',
+        'quantity': 1200,
+        'unit': 'ton',
+        'amount': 8500.00,
+        'date': iso(today.subtract(const Duration(days: 3))),
+        'status': 'Pendiente',
+        'financeDocId': f5,
+      },
+      {
+        'number': 'VEN-0002',
+        'client': 'Constructora Andina',
+        'service': 'Alquiler de volquete',
+        'quantity': 3,
+        'unit': 'día',
+        'amount': 3200.00,
+        'date': iso(today.subtract(const Duration(days: 1))),
+        'status': 'Pendiente',
+        'financeDocId': f6,
+      },
+      {
+        'number': 'VEN-0003',
+        'client': 'Minera Cerro Verde',
+        'service': 'Transporte de mineral',
+        'quantity': 8,
+        'unit': 'viaje',
+        'amount': 6400.00,
+        'date': iso(today.subtract(const Duration(days: 5))),
+        'status': 'Cobrado',
+        'dispatchedAt': iso(today.subtract(const Duration(days: 5))),
+        'collectedAt': iso(today.subtract(const Duration(days: 5))),
+        'financeDocId': f7,
+      },
+      {
+        'number': 'VEN-0004',
+        'client': 'Consorcio Vial Sur',
+        'service': 'Movimiento de tierras',
+        'quantity': 1,
+        'unit': 'servicio',
+        'amount': 4750.00,
+        'date': iso(today.add(const Duration(days: 1))),
+        'status': 'Pendiente',
+        'financeDocId': f8,
+      },
+      {
+        'number': 'VEN-0005',
+        'client': 'Minera Cerro Verde',
+        'service': 'Servicio de chancado',
+        'quantity': 900,
+        'unit': 'ton',
+        'amount': 6300.00,
+        'date': iso(today.subtract(const Duration(days: 8))),
+        'status': 'Despachado',
+        'dispatchedAt': iso(today.subtract(const Duration(days: 7))),
+      },
+    ];
+    for (final s in sales) {
+      await db.insert('sales', s);
+    }
+
+    // Mantenimiento: órdenes preventivas y correctivas.
+    final orders = <Map<String, Object?>>[
+      {
+        'number': 'MNT-0001',
+        'assetId': 2,
+        'type': 'Preventivo',
+        'description': 'Cambio de aceite y filtros',
+        'scheduledDate': iso(today.add(const Duration(days: 2))),
+        'status': 'Programado',
+        'technicianId': 9,
+        'cost': 0,
+      },
+      {
+        'number': 'MNT-0002',
+        'assetId': 4,
+        'type': 'Correctivo',
+        'description': 'Fuga en sistema hidráulico',
+        'scheduledDate': iso(today.subtract(const Duration(days: 1))),
+        'status': 'En proceso',
+        'technicianId': 9,
+        'cost': 450.00,
+        'startedAt': iso(today.subtract(const Duration(days: 1))),
+      },
+      {
+        'number': 'MNT-0003',
+        'assetId': 3,
+        'type': 'Preventivo',
+        'description': 'Revisión de frenos y neumáticos',
+        'scheduledDate': iso(today.subtract(const Duration(days: 6))),
+        'status': 'Completado',
+        'technicianId': 9,
+        'cost': 320.00,
+        'startedAt': iso(today.subtract(const Duration(days: 6))),
+        'completedAt': iso(today.subtract(const Duration(days: 6))),
+        'notes': 'Sin observaciones.',
+      },
+      {
+        'number': 'MNT-0004',
+        'assetId': 2,
+        'type': 'Correctivo',
+        'description': 'Cambio de batería',
+        'scheduledDate': iso(today.add(const Duration(days: 5))),
+        'status': 'Programado',
+        'technicianId': 9,
+        'cost': 0,
+      },
+      {
+        'number': 'MNT-0005',
+        'assetId': 1,
+        'type': 'Preventivo',
+        'description': 'Mantenimiento de 10 000 km',
+        'scheduledDate': iso(today.subtract(const Duration(days: 12))),
+        'status': 'Completado',
+        'technicianId': 9,
+        'cost': 780.00,
+        'startedAt': iso(today.subtract(const Duration(days: 12))),
+        'completedAt': iso(today.subtract(const Duration(days: 12))),
+        'notes': 'Aceite, filtros y revisión general.',
+      },
+      {
+        'number': 'MNT-0006',
+        'assetId': 5,
+        'type': 'Correctivo',
+        'description': 'Reparación de generador',
+        'scheduledDate': iso(today.subtract(const Duration(days: 2))),
+        'status': 'En proceso',
+        'technicianId': 9,
+        'cost': 0,
+        'startedAt': iso(today.subtract(const Duration(days: 2))),
+      },
+    ];
+    for (final o in orders) {
+      await db.insert('maintenance', o);
+    }
+    await db.update(
+      'assets',
+      {'status': 'En mantenimiento'},
+      where: 'id = ?',
+      whereArgs: [4],
+    );
+
+    await db.insert('counters', {'name': 'finance', 'value': 8});
+    await db.insert('counters', {'name': 'sales', 'value': 5});
+    await db.insert('counters', {'name': 'maintenance', 'value': 6});
   }
 }

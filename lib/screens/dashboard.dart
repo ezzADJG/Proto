@@ -5,6 +5,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'assets.dart';
+import 'finance.dart';
 import 'purchases.dart';
 import 'requests.dart';
 import 'warehouse.dart';
@@ -187,6 +188,57 @@ class DashboardScreen extends StatelessWidget {
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ApprovalsScreen())),
               ),
             ],
+            const SizedBox(height: 18),
+            SectionTitle(
+              'Finanzas',
+              action: TextButton(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FinanceScreen())),
+                child: const Text('Ver todo', style: TextStyle(fontSize: 12)),
+              ),
+            ),
+            const SizedBox(height: 4),
+            AppCard(
+              padding: const EdgeInsets.all(12),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FinanceScreen())),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Por cobrar', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                        const SizedBox(height: 2),
+                        Text(money(state.financeSummary['receivable'] ?? 0), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.success)),
+                      ],
+                    ),
+                  ),
+                  Container(width: 1, height: 34, color: AppColors.border.withValues(alpha: 0.6)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Por pagar', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                        const SizedBox(height: 2),
+                        Text(money(state.financeSummary['payable'] ?? 0), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.error)),
+                      ],
+                    ),
+                  ),
+                  Container(width: 1, height: 34, color: AppColors.border.withValues(alpha: 0.6)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Caja', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                        const SizedBox(height: 2),
+                        Text(money(state.financeSummary['cash'] ?? 0), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 18),
             SectionTitle(
               'Alertas',

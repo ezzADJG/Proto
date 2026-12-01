@@ -15,8 +15,10 @@ Unifica en un solo móvil los procesos que hoy viven en papel y hojas de cálcul
 | Almacén | Inventario, stock mínimo, movimientos y recepción de compras |
 | Compras | Registro con IGV, aprobación y recepción |
 | Control de Activo | Salida/retorno de vehículos, checklist y combustible (km/gal) |
+| Finanzas | Cuentas por pagar/cobrar, caja y vencidos |
+| Ventas | Servicios, despachos y cobros vinculados a Finanzas |
+| Mantenimiento | Órdenes preventivas/correctivas y estado del activo |
 | Dashboard | KPIs, aprobaciones pendientes y alertas para el gerente |
-| Finanzas / Ventas / Mantenimiento | Pantallas de módulo (siguiente iteración) |
 
 ## Arquitectura
 

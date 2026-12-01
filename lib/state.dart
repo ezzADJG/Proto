@@ -21,6 +21,11 @@ class AppState extends ChangeNotifier {
   List<FuelRecord> fuelRecords = [];
   List<AppNotification> notifications = [];
   List<Map<String, dynamic>> lowStock = [];
+  List<FinanceDoc> finance = [];
+  Map<String, num> financeSummary = {};
+  List<CashMovement> cash = [];
+  List<Sale> sales = [];
+  List<MaintenanceOrder> maintenance = [];
   Attendance? attendanceToday;
   List<Attendance> attendanceHistory = [];
   int pendingAttendance = 0;
@@ -47,6 +52,11 @@ class AppState extends ChangeNotifier {
       pendingAttendance = await _db.pendingAttendance(currentUser!.id);
       trips = await _db.trips();
       fuelRecords = await _db.fuelRecords();
+      finance = await _db.financeDocs();
+      financeSummary = await _db.financeStats();
+      cash = await _db.cashMovements();
+      sales = await _db.sales();
+      maintenance = await _db.maintenanceOrders();
     }
     notifyListeners();
   }
@@ -84,6 +94,11 @@ class AppState extends ChangeNotifier {
     attendanceToday = null;
     attendanceHistory = [];
     pendingAttendance = 0;
+    finance = [];
+    financeSummary = {};
+    cash = [];
+    sales = [];
+    maintenance = [];
     notifyListeners();
   }
 
@@ -255,6 +270,64 @@ class AppState extends ChangeNotifier {
     );
     await refreshAll();
     return result;
+  }
+
+  Future<void> settleFinance(int id) async {
+    await _db.settleFinanceDoc(id);
+    await refreshAll();
+  }
+
+  Future<void> dispatchSale(int id) async {
+    await _db.dispatchSale(id);
+    await refreshAll();
+  }
+
+  Future<void> collectSale(int id) async {
+    await _db.collectSale(id);
+    await refreshAll();
+  }
+
+  Future<void> startMaintenance(int id) async {
+    await _db.startMaintenance(id);
+    await refreshAll();
+  }
+
+  Future<void> completeMaintenance(
+    int id, {
+    double? cost,
+    String notes = '',
+  }) async {
+    await _db.completeMaintenance(id, cost: cost, notes: notes);
+    await refreshAll();
+  }
+
+  num get monthlySales {
+    final now = DateTime.now();
+    return sales
+        .where((s) {
+          final d = DateTime.tryParse(s.date);
+          return d != null && d.year == now.year && d.month == now.month;
+        })
+        .fold<num>(0, (sum, s) => sum + s.amount);
+  }
+
+  int get pendingSales => sales.where((s) => s.status == 'Pendiente').length;
+
+  int get scheduledMaintenance =>
+      maintenance.where((m) => m.status == 'Programado').length;
+
+  int get activeMaintenance =>
+      maintenance.where((m) => m.status == 'En proceso').length;
+
+  double get monthMaintenanceCost {
+    final now = DateTime.now();
+    return maintenance
+        .where((m) {
+          if (m.completedAt == null) return false;
+          final d = DateTime.tryParse(m.completedAt!);
+          return d != null && d.year == now.year && d.month == now.month;
+        })
+        .fold<double>(0, (sum, m) => sum + m.cost);
   }
 
   Future<void> markNotificationRead(int id) async {

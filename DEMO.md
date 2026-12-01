@@ -84,6 +84,20 @@ sin conexión quedan en cola y se envían al recuperar la señal.
 4. Notificaciones con badge y "marcar todas como leídas".
 - Mensaje clave: el gerente decide desde el celular con datos al día.
 
+### Extra. Finanzas, Ventas y Mantenimiento (si sobra tiempo)
+Los tres módulos comparten datos entre sí y se operan desde el inicio del gerente.
+
+- **Finanzas** → dos bandejas (por pagar / por cobrar), saldo de caja y vencidos.
+  Tocar "Registrar cobro" en `FIN-0005`: el documento pasa a Cobrado, entra el
+  ingreso a caja y la venta `VEN-0001` vinculada queda cobrada.
+- **Ventas** → pestañas Pendientes / Despachadas / Cobradas. "Despachar" una venta
+  pendiente genera automáticamente su cuenta por cobrar en Finanzas.
+- **Mantenimiento** → órdenes abiertas e historial. "Iniciar" `MNT-0001` pone el
+  activo en mantenimiento; "Completar" pide costo y observaciones y devuelve el
+  activo a Disponible.
+- Mensaje clave: los módulos no son maquetas; comparten estado y cierran el ciclo
+  operativo (servicio → cobro, falla → orden → activo disponible).
+
 ## Datos sembrados útiles
 - `REQ-0002`: urgente, pendiente de aprobación.
 - `REQ-0003`: autorizado, listo para que Almacén lo atienda.
@@ -91,6 +105,11 @@ sin conexión quedan en cola y se envían al recuperar la señal.
 - `COM-00002`: aprobada, pendiente de recepción.
 - Stock bajo: lentes de seguridad (8 vs mínimo 10).
 - Asistencia de los últimos días y viaje de 180 km con 6 galones (30 km/gal).
+- Finanzas: `FIN-0002` y `FIN-0006` vencidos; `FIN-0005` por cobrar y vinculado a
+  `VEN-0001`.
+- Ventas: `VEN-0004` pendiente de despacho; `VEN-0005` despachada sin cobrar.
+- Mantenimiento: `MNT-0002` y `MNT-0006` en proceso; `MNT-0001` programado para
+  hoy+2 y `GEN-01` ya figura en mantenimiento.
 
 ## Reiniciar la demo
 Perfil → Restablecer datos de demo. Vuelve a los datos iniciales sin reinstalar y

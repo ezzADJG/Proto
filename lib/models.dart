@@ -495,3 +495,176 @@ class Movement {
     createdAt: m['createdAt'] as String,
   );
 }
+
+class FinanceDoc {
+  final int id;
+  final String kind; // pagar | cobrar
+  final String number;
+  final String counterparty;
+  final String concept;
+  final double amount;
+  final String dueDate;
+  final String status; // Pendiente | Pagado | Cobrado | Vencido
+  final String? settledAt;
+  final String method;
+
+  const FinanceDoc({
+    required this.id,
+    required this.kind,
+    required this.number,
+    required this.counterparty,
+    required this.concept,
+    required this.amount,
+    required this.dueDate,
+    required this.status,
+    this.settledAt,
+    this.method = '',
+  });
+
+  factory FinanceDoc.fromMap(Map<String, dynamic> m) => FinanceDoc(
+    id: m['id'] as int,
+    kind: m['kind'] as String,
+    number: m['number'] as String,
+    counterparty: m['counterparty'] as String,
+    concept: (m['concept'] ?? '') as String,
+    amount: (m['amount'] as num).toDouble(),
+    dueDate: m['dueDate'] as String,
+    status: m['status'] as String,
+    settledAt: m['settledAt'] as String?,
+    method: (m['method'] ?? '') as String,
+  );
+
+  bool get isPayable => kind == 'pagar';
+  bool get isSettled => status == 'Pagado' || status == 'Cobrado';
+  bool get isOverdue {
+    if (isSettled) return false;
+    final due = DateTime.tryParse(dueDate);
+    if (due == null) return false;
+    final today = DateTime.now();
+    final end = DateTime(today.year, today.month, today.day);
+    return due.isBefore(end);
+  }
+}
+
+class CashMovement {
+  final int id;
+  final String date;
+  final String concept;
+  final String type; // Ingreso | Egreso
+  final double amount;
+  final String document;
+
+  const CashMovement({
+    required this.id,
+    required this.date,
+    required this.concept,
+    required this.type,
+    required this.amount,
+    required this.document,
+  });
+
+  factory CashMovement.fromMap(Map<String, dynamic> m) => CashMovement(
+    id: m['id'] as int,
+    date: m['date'] as String,
+    concept: m['concept'] as String,
+    type: m['type'] as String,
+    amount: (m['amount'] as num).toDouble(),
+    document: (m['document'] ?? '') as String,
+  );
+
+  bool get isIncome => type == 'Ingreso';
+}
+
+class Sale {
+  final int id;
+  final String number;
+  final String client;
+  final String service;
+  final double quantity;
+  final String unit;
+  final double amount;
+  final String date;
+  final String status; // Pendiente | Despachado | Cobrado
+  final String? dispatchedAt;
+  final String? collectedAt;
+  final int? financeDocId;
+
+  const Sale({
+    required this.id,
+    required this.number,
+    required this.client,
+    required this.service,
+    required this.quantity,
+    required this.unit,
+    required this.amount,
+    required this.date,
+    required this.status,
+    this.dispatchedAt,
+    this.collectedAt,
+    this.financeDocId,
+  });
+
+  factory Sale.fromMap(Map<String, dynamic> m) => Sale(
+    id: m['id'] as int,
+    number: m['number'] as String,
+    client: m['client'] as String,
+    service: m['service'] as String,
+    quantity: (m['quantity'] as num).toDouble(),
+    unit: (m['unit'] ?? '') as String,
+    amount: (m['amount'] as num).toDouble(),
+    date: m['date'] as String,
+    status: m['status'] as String,
+    dispatchedAt: m['dispatchedAt'] as String?,
+    collectedAt: m['collectedAt'] as String?,
+    financeDocId: m['financeDocId'] as int?,
+  );
+
+  bool get isCollected => status == 'Cobrado';
+}
+
+class MaintenanceOrder {
+  final int id;
+  final String number;
+  final int assetId;
+  final String type; // Preventivo | Correctivo
+  final String description;
+  final String scheduledDate;
+  final String status; // Programado | En proceso | Completado
+  final int? technicianId;
+  final double cost;
+  final String? startedAt;
+  final String? completedAt;
+  final String notes;
+
+  const MaintenanceOrder({
+    required this.id,
+    required this.number,
+    required this.assetId,
+    required this.type,
+    required this.description,
+    required this.scheduledDate,
+    required this.status,
+    this.technicianId,
+    this.cost = 0,
+    this.startedAt,
+    this.completedAt,
+    this.notes = '',
+  });
+
+  factory MaintenanceOrder.fromMap(Map<String, dynamic> m) => MaintenanceOrder(
+    id: m['id'] as int,
+    number: m['number'] as String,
+    assetId: m['assetId'] as int,
+    type: m['type'] as String,
+    description: (m['description'] ?? '') as String,
+    scheduledDate: m['scheduledDate'] as String,
+    status: m['status'] as String,
+    technicianId: m['technicianId'] as int?,
+    cost: (m['cost'] as num? ?? 0).toDouble(),
+    startedAt: m['startedAt'] as String?,
+    completedAt: m['completedAt'] as String?,
+    notes: (m['notes'] ?? '') as String,
+  );
+
+  bool get isDone => status == 'Completado';
+}

@@ -8,8 +8,11 @@ import '../widgets.dart';
 import 'assets.dart';
 import 'attendance.dart';
 import 'dashboard.dart';
+import 'finance.dart';
+import 'maintenance.dart';
 import 'purchases.dart';
 import 'requests.dart';
+import 'sales.dart';
 import 'warehouse.dart';
 
 class HomeShell extends StatefulWidget {
@@ -339,6 +342,12 @@ class HomeScreen extends StatelessWidget {
         page = const AssetsScreen();
       case 'Personal':
         page = const PersonalScreen();
+      case 'Finanzas':
+        page = const FinanceScreen();
+      case 'Ventas':
+        page = const SalesScreen();
+      case 'Mantenimiento':
+        page = const MaintenanceScreen();
       default:
         page = ModulePlaceholderScreen(title: module);
     }
@@ -824,6 +833,12 @@ class NotificationsScreen extends StatelessWidget {
         return Icons.local_gas_station_outlined;
       case 'activo':
         return Icons.local_shipping_outlined;
+      case 'finanzas':
+        return Icons.account_balance_wallet_outlined;
+      case 'ventas':
+        return Icons.trending_up;
+      case 'mantenimiento':
+        return Icons.build_outlined;
       default:
         return Icons.notifications_outlined;
     }
@@ -841,6 +856,12 @@ class NotificationsScreen extends StatelessWidget {
         return AppColors.activo;
       case 'activo':
         return AppColors.activo;
+      case 'finanzas':
+        return AppColors.finanzas;
+      case 'ventas':
+        return AppColors.ventas;
+      case 'mantenimiento':
+        return AppColors.mantenimiento;
       default:
         return AppColors.primary;
     }
