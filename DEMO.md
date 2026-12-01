@@ -125,6 +125,10 @@ Perfil → Restablecer datos de demo. Borra también la réplica en Firestore, v
 a los datos iniciales sin reinstalar y deja nuevamente pendiente el consentimiento
 de `operario1`.
 
+> El primer equipo que inicie sesión con la nube vacía la siembra; los siguientes
+> descargan esa misma versión. Si un equipo venía con datos de pruebas, conviene
+> borrar los datos de la app antes de volver a entrar.
+
 ## Si algo falla en vivo
 - **Login**: verificar Internet y que la contraseña sea `Gaaldadi2026`.
 - **Firestore**: los datos locales siguen funcionando; la asistencia queda en cola.

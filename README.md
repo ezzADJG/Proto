@@ -69,6 +69,27 @@ flutter build ios --no-codesign --no-tree-shake-icons
 El flag `--no-tree-shake-icons` evita que el subsetting de íconos agote la memoria
 en equipos con poca RAM; en un Mac con más memoria puede omitirse.
 
+## Compilar release
+
+```bash
+flutter build apk --release
+```
+
+Genera `build/app/outputs/flutter-apk/app-release.apk`. Firma con la clave de
+debug (configurada en `android/app/build.gradle.kts`), suficiente para la entrega
+del curso; para publicar en Play Store habría que crear un keystore propio.
+
+## Primer arranque y datos
+
+1. Al instalar, la app crea SQLite y siembra los datos de ejemplo.
+2. En el primer login con la nube vacía, sube ese seed a Firestore.
+3. Cualquier instalación posterior descarga esa misma versión al entrar.
+4. "Restablecer datos de demo" borra la réplica en la nube y deja el seed listo
+   para volver a subirse en el siguiente login.
+
+Para empezar de cero en un equipo: borrar datos de la app (o reinstalarla), iniciar
+sesión una vez y esperar la sincronización.
+
 ## Credenciales de demo
 
 Contraseña para todas las cuentas: `Gaaldadi2026`.
