@@ -12,6 +12,7 @@ service cloud.firestore {
         'products',
         'movements',
         'suppliers',
+        'assets',
         'requests',
         'request_items',
         'purchases',
@@ -22,7 +23,8 @@ service cloud.firestore {
         'finance_docs',
         'cash_movements',
         'sales',
-        'maintenance'
+        'maintenance',
+        'counters'
       ];
     }
 
