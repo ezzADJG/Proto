@@ -2,6 +2,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import 'models.dart';
+import 'sync_scope.dart';
 
 class AppDatabase {
   AppDatabase._();
@@ -2217,6 +2218,19 @@ class AppDatabase {
       '${order.number} · ${order.description}',
       'mantenimiento',
     );
+  }
+
+  /// Copia local de las tablas de negocio que se replican en Firestore.
+  Future<Map<String, List<Map<String, dynamic>>>> exportSnapshot() async {
+    final db = await database;
+    final snapshot = <String, List<Map<String, dynamic>>>{};
+    for (final table in syncedTables) {
+      final rows = await db.query(table);
+      snapshot[table] = rows
+          .map((row) => row.map((key, value) => MapEntry(key, value)))
+          .toList();
+    }
+    return snapshot;
   }
 
   Future<Map<String, dynamic>> dashboardStats() async {

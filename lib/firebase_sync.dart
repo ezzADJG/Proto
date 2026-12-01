@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'firebase_options.dart';
 import 'models.dart';
+import 'sync_scope.dart';
 
 class FirebaseSyncService {
   FirebaseSyncService._();
@@ -15,6 +16,8 @@ class FirebaseSyncService {
   String? _initializationError;
 
   bool get isInitialized => _initialized;
+
+  bool get isSignedIn => FirebaseAuth.instance.currentUser != null;
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -116,6 +119,64 @@ class FirebaseSyncService {
   }
 
   Future<void> signOut() => FirebaseAuth.instance.signOut();
+
+  /// Replica en Firestore las tablas de negocio que cambiaron.
+  ///
+  /// Cada fila se guarda como un documento con el id local, de modo que una
+  /// segunda sincronización actualiza el mismo documento en lugar de duplicarlo.
+  Future<void> pushSnapshot(
+    Map<String, List<Map<String, dynamic>>> snapshot,
+  ) async {
+    final authUser = FirebaseAuth.instance.currentUser;
+    if (authUser == null) {
+      throw StateError('No hay una sesión de Firebase autenticada');
+    }
+
+    final firestore = FirebaseFirestore.instance;
+    var batch = firestore.batch();
+    var pending = 0;
+
+    for (final entry in snapshot.entries) {
+      final collection = firestore.collection(entry.key);
+      for (final row in entry.value) {
+        final id = row['id'];
+        if (id == null) continue;
+        batch.set(collection.doc('$id'), {
+          ...row,
+          'syncedAt': FieldValue.serverTimestamp(),
+          'syncedBy': authUser.uid,
+        }, SetOptions(merge: true));
+        pending++;
+        if (pending >= 400) {
+          await batch.commit();
+          batch = firestore.batch();
+          pending = 0;
+        }
+      }
+    }
+
+    if (pending > 0) await batch.commit();
+  }
+
+  /// Borra la réplica en la nube antes de restablecer los datos de demo.
+  Future<void> clearBusinessData() async {
+    final firestore = FirebaseFirestore.instance;
+    for (final name in syncedTables) {
+      try {
+        while (true) {
+          final snapshot = await firestore.collection(name).limit(400).get();
+          if (snapshot.docs.isEmpty) break;
+          final batch = firestore.batch();
+          for (final doc in snapshot.docs) {
+            batch.delete(doc.reference);
+          }
+          await batch.commit();
+        }
+      } catch (error) {
+        debugPrint('No se pudo limpiar la colección $name: $error');
+      }
+    }
+  }
 
   Future<void> syncPendingAttendance(
     int userId,

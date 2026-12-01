@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import 'db.dart';
@@ -32,6 +35,10 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic> stats = {};
   String? syncError;
 
+  final Map<String, String> _cloudHashes = {};
+  bool _cloudBusy = false;
+  bool _cloudQueued = false;
+
   Future<void> init() async {
     users = await _db.users();
     await refreshAll();
@@ -59,6 +66,49 @@ class AppState extends ChangeNotifier {
       maintenance = await _db.maintenanceOrders();
     }
     notifyListeners();
+    _scheduleCloudSync();
+  }
+
+  /// Replica en Firestore solo las tablas que cambiaron desde el último envío.
+  void _scheduleCloudSync() {
+    if (!FirebaseSyncService.instance.isSignedIn) return;
+    if (_cloudBusy) {
+      _cloudQueued = true;
+      return;
+    }
+    unawaited(_runCloudSync());
+  }
+
+  Future<void> _runCloudSync() async {
+    _cloudBusy = true;
+    try {
+      do {
+        _cloudQueued = false;
+        await _pushChangedTables();
+      } while (_cloudQueued);
+    } finally {
+      _cloudBusy = false;
+    }
+  }
+
+  Future<void> _pushChangedTables() async {
+    try {
+      final snapshot = await _db.exportSnapshot();
+      final changed = <String, List<Map<String, dynamic>>>{};
+      snapshot.forEach((collection, rows) {
+        final encoded = jsonEncode(rows);
+        if (_cloudHashes[collection] == encoded) return;
+        _cloudHashes[collection] = encoded;
+        changed[collection] = rows;
+      });
+      if (changed.isEmpty) return;
+      await FirebaseSyncService.instance.pushSnapshot(changed);
+      syncError = null;
+    } catch (error) {
+      debugPrint('Datos guardados solo en el equipo: $error');
+      syncError = 'No se pudo sincronizar con Firebase: $error';
+      notifyListeners();
+    }
   }
 
   Future<bool> login(String email, String password) async {
@@ -351,6 +401,12 @@ class AppState extends ChangeNotifier {
     } catch (error) {
       debugPrint('No se pudo reiniciar el consentimiento en Firestore: $error');
     }
+    try {
+      await FirebaseSyncService.instance.clearBusinessData();
+    } catch (error) {
+      debugPrint('No se pudo limpiar la réplica en Firestore: $error');
+    }
+    _cloudHashes.clear();
     await FirebaseSyncService.instance.signOut();
     await _db.resetDemo();
     currentUser = null;

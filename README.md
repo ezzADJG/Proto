@@ -25,13 +25,20 @@ Unifica en un solo móvil los procesos que hoy viven en papel y hojas de cálcul
 - **Flutter + Material 3**, estado con `provider`.
 - **SQLite (`sqflite`)** como fuente de verdad local: la app funciona sin señal.
 - **Firebase Auth** para autenticación por correo y contraseña.
-- **Cloud Firestore** para perfiles (`users/{uid}`) y asistencia
-  (`attendance/{uid_userId_fecha}`).
+- **Cloud Firestore** para perfiles (`users/{uid}`), asistencia
+  (`attendance/{uid_userId_fecha}`) y la réplica de las tablas de negocio:
+  `products`, `movements`, `suppliers`, `requests`, `request_items`, `purchases`,
+  `purchase_items`, `trips`, `fuel`, `counts`, `finance_docs`, `cash_movements`,
+  `sales` y `maintenance` (un documento por fila, con el id local).
 - **Cola offline**: la asistencia marcada sin conexión se guarda con
   `synced = 0` y se envía a Firestore al pulsar "Sincronizar".
+- **Réplica automática**: tras cada operación la app compara las tablas con la
+  última copia enviada y solo sube las que cambiaron; si no hay red, el error se
+  registra y la app sigue trabajando en local.
 
 Reglas de Firestore en `firestore.rules`: cada usuario lee perfiles y solo puede
-crear o leer su propia asistencia.
+crear o leer su propia asistencia; las colecciones operativas comparten lectura y
+escritura entre usuarios autenticados.
 
 ## Requisitos
 

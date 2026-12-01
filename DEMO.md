@@ -27,8 +27,15 @@ autenticación y para sincronizar la asistencia a Firestore; los registros marca
 sin conexión quedan en cola y se envían al recuperar la señal.
 
 - **Firebase Auth**: correo y contraseña.
-- **Firestore**: `users/{uid}` (perfil y rol) y `attendance/{uid_userId_fecha}`.
-- **Reglas**: cada usuario lee perfiles y solo crea/lee su propia asistencia.
+- **Firestore**: `users/{uid}` (perfil y rol), `attendance/{uid_userId_fecha}` y
+  una colección por módulo con la réplica de los datos operativos
+  (`requests`, `purchases`, `trips`, `fuel`, `sales`, `finance_docs`,
+  `maintenance`, `products`, etc.).
+- **Reglas**: cada usuario lee perfiles y solo crea/lee su propia asistencia; los
+  datos operativos los comparten los usuarios autenticados.
+- **Sincronización**: tras cada operación la app sube solo las tablas que
+  cambiaron. Si no hay red, el cambio queda local y se reintenta en la siguiente
+  operación.
 - Proyecto: `gaaldadi-a8b83` (Android e iOS configurados).
 
 ## Los 6 flujos (orden sugerido, ~7 minutos)
@@ -112,8 +119,9 @@ Los tres módulos comparten datos entre sí y se operan desde el inicio del gere
   hoy+2 y `GEN-01` ya figura en mantenimiento.
 
 ## Reiniciar la demo
-Perfil → Restablecer datos de demo. Vuelve a los datos iniciales sin reinstalar y
-deja nuevamente pendiente el consentimiento de `operario1`.
+Perfil → Restablecer datos de demo. Borra también la réplica en Firestore, vuelve
+a los datos iniciales sin reinstalar y deja nuevamente pendiente el consentimiento
+de `operario1`.
 
 ## Si algo falla en vivo
 - **Login**: verificar Internet y que la contraseña sea `Gaaldadi2026`.
