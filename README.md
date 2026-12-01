@@ -56,6 +56,15 @@ flutter run
 Android usa `android/app/google-services.json`. iOS usa
 `ios/Runner/GoogleService-Info.plist` y las opciones de `lib/firebase_options.dart`.
 
+Compilar sin firma (iOS, verificado):
+
+```bash
+flutter build ios --no-codesign --no-tree-shake-icons
+```
+
+El flag `--no-tree-shake-icons` evita que el subsetting de íconos agote la memoria
+en equipos con poca RAM; en un Mac con más memoria puede omitirse.
+
 ## Credenciales de demo
 
 Contraseña para todas las cuentas: `Gaaldadi2026`.
