@@ -2233,6 +2233,29 @@ class AppDatabase {
     return snapshot;
   }
 
+  /// Reemplaza la copia local de las tablas de negocio con la versión de la
+  /// nube, para que todos los equipos trabajen sobre los mismos datos.
+  Future<void> replaceBusinessData(
+    Map<String, List<Map<String, dynamic>>> snapshot,
+  ) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      for (final table in syncedTables) {
+        final rows = snapshot[table] ?? const [];
+        // Si la colección no existe en la nube (versión anterior o tabla
+        // nueva), se conserva la copia local y se sube en el siguiente envío.
+        if (rows.isEmpty) continue;
+        await txn.delete(table);
+        for (final row in rows) {
+          final clean = Map<String, Object?>.from(row)
+            ..remove('syncedAt')
+            ..remove('syncedBy');
+          await txn.insert(table, clean);
+        }
+      }
+    });
+  }
+
   Future<Map<String, dynamic>> dashboardStats() async {
     final db = await database;
     final today = DateTime.now();

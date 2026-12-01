@@ -6,6 +6,7 @@ const List<String> syncedTables = [
   'products',
   'movements',
   'suppliers',
+  'assets',
   'requests',
   'request_items',
   'purchases',
@@ -17,4 +18,5 @@ const List<String> syncedTables = [
   'cash_movements',
   'sales',
   'maintenance',
+  'counters',
 ];

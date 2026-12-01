@@ -111,7 +111,7 @@ class HomeScreen extends StatelessWidget {
       userName: user.name,
       onMenu: () => _showMenu(context),
       child: RefreshIndicator(
-        onRefresh: () => context.read<AppState>().refreshAll(),
+        onRefresh: () => context.read<AppState>().syncNow(),
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [

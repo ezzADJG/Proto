@@ -103,7 +103,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                     icon: Icons.shopping_cart_outlined,
                   )
                 : RefreshIndicator(
-                    onRefresh: () => context.read<AppState>().refreshAll(),
+                    onRefresh: () => context.read<AppState>().syncNow(),
                     child: ListView(
                       padding: const EdgeInsets.all(16),
                       children: list.map((p) => _purchaseCard(context, p)).toList(),

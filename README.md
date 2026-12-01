@@ -33,8 +33,12 @@ Unifica en un solo móvil los procesos que hoy viven en papel y hojas de cálcul
 - **Cola offline**: la asistencia marcada sin conexión se guarda con
   `synced = 0` y se envía a Firestore al pulsar "Sincronizar".
 - **Réplica automática**: tras cada operación la app compara las tablas con la
-  última copia enviada y solo sube las que cambiaron; si no hay red, el error se
-  registra y la app sigue trabajando en local.
+  última copia enviada y solo sube las que cambiaron; al iniciar sesión y al
+  deslizar para refrescar descarga la versión de la nube, de modo que todos los
+  equipos trabajan sobre los mismos datos. Si no hay red, la app sigue trabajando
+  en local y reintenta el envío en la siguiente operación.
+- **Asistencia**: es la única operación pensada para funcionar sin conexión; se
+  guarda en el equipo y se sincroniza al pulsar "Sincronizar".
 
 Reglas de Firestore en `firestore.rules`: cada usuario lee perfiles y solo puede
 crear o leer su propia asistencia; las colecciones operativas comparten lectura y

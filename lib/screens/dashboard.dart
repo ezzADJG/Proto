@@ -25,7 +25,7 @@ class DashboardScreen extends StatelessWidget {
       title: 'Dashboard',
       userName: user.name,
       child: RefreshIndicator(
-        onRefresh: () => context.read<AppState>().refreshAll(),
+        onRefresh: () => context.read<AppState>().syncNow(),
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [

@@ -29,7 +29,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
       title: 'Mantenimiento',
       userName: user.name,
       child: RefreshIndicator(
-        onRefresh: () => context.read<AppState>().refreshAll(),
+        onRefresh: () => context.read<AppState>().syncNow(),
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [

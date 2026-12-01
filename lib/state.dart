@@ -71,6 +71,7 @@ class AppState extends ChangeNotifier {
 
   /// Replica en Firestore solo las tablas que cambiaron desde el último envío.
   void _scheduleCloudSync() {
+    if (currentUser == null) return;
     if (!FirebaseSyncService.instance.isSignedIn) return;
     if (_cloudBusy) {
       _cloudQueued = true;
@@ -111,11 +112,37 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Descarga los datos compartidos de Firestore y refresca la vista.
+  ///
+  /// Si la nube está vacía (primer uso), conserva los datos locales y los sube.
+  Future<void> syncNow() async {
+    if (currentUser != null && FirebaseSyncService.instance.isSignedIn) {
+      try {
+        final snapshot = await FirebaseSyncService.instance.pullSnapshot();
+        if (snapshot.values.any((rows) => rows.isNotEmpty)) {
+          await _db.replaceBusinessData(snapshot);
+          final local = await _db.exportSnapshot();
+          local.forEach((table, rows) {
+            final cloudRows = snapshot[table] ?? const [];
+            if (cloudRows.isNotEmpty) {
+              _cloudHashes[table] = jsonEncode(rows);
+            }
+          });
+          syncError = null;
+        }
+      } catch (error) {
+        syncError = 'Sin conexión: se muestran los datos guardados.';
+        debugPrint('No se pudo descargar de Firestore: $error');
+      }
+    }
+    await refreshAll();
+  }
+
   Future<bool> login(String email, String password) async {
     final user = await FirebaseSyncService.instance.signIn(email, password);
     await _db.cacheCloudUser(user);
     currentUser = user;
-    await refreshAll();
+    await syncNow();
     return true;
   }
 

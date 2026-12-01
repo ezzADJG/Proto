@@ -139,7 +139,7 @@ class FirebaseSyncService {
     for (final entry in snapshot.entries) {
       final collection = firestore.collection(entry.key);
       for (final row in entry.value) {
-        final id = row['id'];
+        final id = row['id'] ?? row['name'];
         if (id == null) continue;
         batch.set(collection.doc('$id'), {
           ...row,
@@ -156,6 +156,19 @@ class FirebaseSyncService {
     }
 
     if (pending > 0) await batch.commit();
+  }
+
+  /// Descarga la réplica de las tablas de negocio desde Firestore.
+  Future<Map<String, List<Map<String, dynamic>>>> pullSnapshot() async {
+    final firestore = FirebaseFirestore.instance;
+    final snapshot = <String, List<Map<String, dynamic>>>{};
+    for (final name in syncedTables) {
+      final docs = await firestore.collection(name).get();
+      snapshot[name] = docs.docs
+          .map((doc) => Map<String, dynamic>.from(doc.data()))
+          .toList();
+    }
+    return snapshot;
   }
 
   /// Borra la réplica en la nube antes de restablecer los datos de demo.

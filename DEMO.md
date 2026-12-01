@@ -33,9 +33,11 @@ sin conexión quedan en cola y se envían al recuperar la señal.
   `maintenance`, `products`, etc.).
 - **Reglas**: cada usuario lee perfiles y solo crea/lee su propia asistencia; los
   datos operativos los comparten los usuarios autenticados.
-- **Sincronización**: tras cada operación la app sube solo las tablas que
-  cambiaron. Si no hay red, el cambio queda local y se reintenta en la siguiente
-  operación.
+- **Sincronización**: al iniciar sesión la app descarga la versión compartida de
+  Firestore (si la nube está vacía, sube los datos iniciales) y desde ahí todos
+  los equipos ven lo mismo. Tras cada operación sube solo las tablas que
+  cambiaron; deslizar hacia abajo vuelve a descargar. La asistencia es la
+  excepción: funciona sin conexión y se envía al pulsar "Sincronizar".
 - Proyecto: `gaaldadi-a8b83` (Android e iOS configurados).
 
 ## Los 6 flujos (orden sugerido, ~7 minutos)

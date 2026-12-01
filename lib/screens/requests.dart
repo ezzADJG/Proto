@@ -75,7 +75,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                     icon: Icons.assignment_outlined,
                   )
                 : RefreshIndicator(
-                    onRefresh: () => context.read<AppState>().refreshAll(),
+                    onRefresh: () => context.read<AppState>().syncNow(),
                     child: ListView(
                       padding: const EdgeInsets.all(16),
                       children: [
