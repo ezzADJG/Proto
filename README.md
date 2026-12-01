@@ -3,6 +3,11 @@
 Aplicación móvil de gestión integrada para operaciones mineras. Hecha con Flutter
 (Android e iOS) y Firebase.
 
+## Descargar APK
+
+[GAALDADI 1.0.0 · demo](https://github.com/ezzADJG/Proto/releases/latest) —
+`gaaldadi-1.0.0-demo.apk`, firmado con la clave de debug para fines académicos.
+
 ## Qué resuelve
 
 Unifica en un solo móvil los procesos que hoy viven en papel y hojas de cálculo:
