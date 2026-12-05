@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Asistente Python
+/assistant_backend/.venv/
+/assistant_backend/.env

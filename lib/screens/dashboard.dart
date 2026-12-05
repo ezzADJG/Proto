@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../metrics_assistant.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'assets.dart';
 import 'finance.dart';
+import 'metrics_assistant.dart';
 import 'purchases.dart';
 import 'requests.dart';
 import 'warehouse.dart';
@@ -57,6 +59,22 @@ class DashboardScreen extends StatelessWidget {
                 Expanded(child: KpiCard(label: 'Adopción digital', value: '${(stats['adoptionPct'] as num? ?? 0).toStringAsFixed(0)}%', icon: Icons.phonelink_setup, color: AppColors.dashboard, hint: 'registros')),
               ],
             ),
+            if (user.isManager) ...[
+              const SizedBox(height: 12),
+              ModuleTile(
+                title: 'Consultar métricas',
+                subtitle: 'Pregunta sobre los datos del Dashboard',
+                icon: Icons.auto_awesome_outlined,
+                color: AppColors.primary,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MetricsAssistantScreen(
+                      openMetric: _openAssistantMetric,
+                    ),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             AppCard(
               child: Column(
@@ -375,6 +393,20 @@ class DashboardScreen extends StatelessWidget {
     }
     return alerts;
   }
+}
+
+void _openAssistantMetric(BuildContext context, DashboardMetric metric) {
+  final Widget? screen = switch (metric) {
+    DashboardMetric.approvals => const ApprovalsScreen(),
+    DashboardMetric.lowStock => const InventoryScreen(initialLowOnly: true),
+    DashboardMetric.payable => const FinanceScreen(),
+    DashboardMetric.inventoryAccuracy => null,
+  };
+  if (screen == null) {
+    Navigator.of(context).pop();
+    return;
+  }
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 }
 
 class _Alert {

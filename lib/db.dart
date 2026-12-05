@@ -2342,6 +2342,7 @@ class AppDatabase {
     return {
       'attendancePct': attendancePct,
       'inventoryPct': inventoryPct,
+      'inventoryCount': countTotal,
       'deviationCount': deviationCount,
       'adoptionPct': adoptionPct,
       'pending': pending,

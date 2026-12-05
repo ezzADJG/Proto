@@ -142,7 +142,9 @@ class WarehouseScreen extends StatelessWidget {
 }
 
 class InventoryScreen extends StatefulWidget {
-  const InventoryScreen({super.key});
+  const InventoryScreen({super.key, this.initialLowOnly = false});
+
+  final bool initialLowOnly;
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
@@ -151,7 +153,7 @@ class InventoryScreen extends StatefulWidget {
 class _InventoryScreenState extends State<InventoryScreen> {
   final _search = TextEditingController();
   String _category = 'Todas';
-  bool _lowOnly = false;
+  late bool _lowOnly = widget.initialLowOnly;
 
   @override
   void dispose() {

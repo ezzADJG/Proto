@@ -89,6 +89,53 @@ Genera `build/app/outputs/flutter-apk/app-release.apk`. Firma con la clave de
 debug (configurada en `android/app/build.gradle.kts`), suficiente para la entrega
 del curso; para publicar en Play Store habría que crear un keystore propio.
 
+## Asistente de métricas
+
+**Dashboard → Consultar métricas** está disponible para Gerencia. Usa Google ADK
+con Gemini Flash para interpretar la pregunta y mostrar datos de aprobaciones,
+stock bajo, saldo por pagar o exactitud de inventario. Las cifras provienen de
+la copia que muestra el equipo. Refresca el Dashboard primero si esperas un
+cambio de otro dispositivo. Las preguntas son independientes y requieren Internet.
+
+El servicio está en `assistant_backend/`. Configura `GEMINI_API_KEY` en el
+servidor, `FIREBASE_PROJECT_ID` (por defecto `gaaldadi-a8b83`) y
+`METRICS_MANAGER_UIDS` con los UID de Firebase Auth autorizados, separados por
+comas. `GEMINI_MODEL` es opcional (por defecto `gemini-3.6-flash`). Para validar
+sesiones reales, el servicio usa las credenciales predeterminadas de Google
+Cloud; en Cloud Run provienen de la identidad del servicio.
+
+Para ejecutar y probar el servidor localmente con Python 3.14:
+
+```bash
+cd assistant_backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m unittest
+python -m uvicorn main:app --port 8090 --env-file .env
+```
+
+Las pruebas usan un modelo simulado y no requieren una clave de Gemini. Para
+habilitar consultas reales en local, guarda las variables anteriores en
+`assistant_backend/.env` (ignorado por Git). Para probar en un emulador Android,
+ejecuta `adb reverse tcp:8090 tcp:8090` y usa
+`http://127.0.0.1:8090/metrics/ask` como URL en la compilación de depuración.
+En Cloud Run,
+usa `assistant_backend/` como origen, configura la clave de Gemini como secreto
+y permite la entrada HTTP desde la app: `/metrics/ask` valida el token de Firebase
+y la lista de UID en cada petición. Cloud Run requiere un proyecto con
+facturación habilitada.
+
+Apunta el cliente a la URL completa del servicio al ejecutar o compilar:
+
+```bash
+flutter run --dart-define=METRICS_ASSISTANT_URL=https://TU-SERVICIO/metrics/ask
+```
+
+Usa el mismo `--dart-define` en el comando de compilación para distribución.
+Sin una URL configurada, el asistente muestra un aviso y los demás módulos
+siguen disponibles.
+
 ## iOS: IPA y firma
 
 El release incluye un `.ipa` **sin firma** para que cada persona lo firme con su
